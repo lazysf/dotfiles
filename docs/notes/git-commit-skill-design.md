@@ -1,6 +1,6 @@
 # git-commit skill の設計
 
-- Date: 2026-11-16
+- Date: 2026-11-28
 - 出典: [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) の `skills/caveman-commit/SKILL.md` / [Best practices for skill creators](https://agentskills.io/skill-creation/best-practices) / [Extend Claude with skills](https://code.claude.com/docs/en/skills)（2026-11-08 と 2026-11-10 確認。`${CLAUDE_SKILL_DIR}` を含む） / [Using scripts](https://agentskills.io/skill-creation/using-scripts)（2026-11-10 確認） / [Optimizing skill descriptions](https://agentskills.io/skill-creation/optimizing-descriptions) / この repo の commit 履歴の実測 / 使い捨て repo での prek の実測 / Claude Code の session の記録 / 使い捨て repo での skill の版の比較
 
 `git-commit` skill が今の形になっている理由を残す。skill 本体を読んでも分からない前提と実測に絞る。
@@ -13,12 +13,21 @@ message 生成だけに絞ると、止まる条件、staging の規定、staged 
 
 ## title の規定
 
-以下の数値は 2026-08-27 時点の commit 履歴の実測。
+日付を付けていない数値は、2026-08-27 時点の commit 履歴の実測。
 
 - scope を使わない。理由は title の可読性。scope が入ると title が長くなり `git log --oneline` で読み取りにくくなる。全 commit のうち scope 付きは 0 件。
 - 英語で書く。全 commit が英語。応答言語が日本語（`settings.json` の `language`）なので、規定が無いと日本語 title を書きうる。「50 文字」の単位も、全角か半角かで実質の長さが倍近く変わって曖昧になる。
-- 50 文字を目安、72 文字を上限。実測が既にこの範囲へ収まっており、現状追認になる。
+- type と `:` の後の空白を含めた title 全体で、50 文字を目安、72 文字を上限にする。2026-11-28 時点で、この repo の直近 300 件は、すべて 72 文字以内。50 文字は目安で、同じ 300 件のうち 164 件が超えている。
 - 命令形、末尾ピリオド禁止、emoji 禁止は `caveman-commit` から採った。
+
+文字数は description ではなく title 全体で数える。hook の上限と同じ対象にするため。description で数えると、description を 72 文字以内に収めても、type と `:` の後の空白の分だけ title が上限を超える。2026-11-28 に数えた超過 4 件は、どれもこの形だった。別の repo の commit 3 件（73〜74 文字）と、Claude Code の session の記録に残る試行 1 件（75 文字）で、description はどれも 67〜70 文字だった。
+
+手順 7 で、title の文字数をコマンドで測らせる。title は上限の近くまで長くなることがある（この repo の直近 300 件のうち 9 件が 66 文字以上）。目で数えると数文字ずれて、上限を超える。title の長さを検査する hook の無い repo では、超えた title がそのまま commit に残る。上の別の repo の 3 件がこれに当たる。
+
+- script は同梱しない。測るのは 1 行の長さだけで、コマンド 1 つで済む。Codex は識別子の検査と同じく Windows と macOS で実装が分かれるので、script にすると 2 本を保守することになる。超過した 4 件は長さだけの違反で、形の検査は要らなかった。
+- Claude と、macOS の Codex は `awk '{ print length; exit }'` に heredoc で渡す。commit と同じ heredoc の形なので、title の backtick や `'` で quote が崩れない。title は英語で書くので、ASCII の範囲に収まる限り、locale によって byte で数えても文字数と変わらない。Git Bash の awk で、backtick と `'` を含む 68 文字の title が 68 になった（2026-11-28）。
+- Codex の Windows は、PowerShell の here-string（`@'` と `'@`）で title を囲み、`.Length` を取る。PowerShell 7 で、同じ title が 68 になった（2026-11-28）。閉じる `'@` の前の改行は、長さに入らない。
+- body の折り返しは測らない。body の 72 文字は目安で、超えてもよい（2026-11-28 のユーザー判断）。
 
 形式の検査は repo の commit-msg hook が持つ。この repo では prek の `check-commit-msg` が、type、scope の有無、description の先頭の小文字、末尾のピリオド、72 文字の上限を見る（[lint-and-pre-commit-execution.md](./lint-and-pre-commit-execution.md) の「commit message の title を検査する hook」）。skill の規定は、最初から hook を通る message を書くためのもの。repo が別の形式を決めていればそちらに従うのは、形式の正本が repo の hook の側にあるため。
 
