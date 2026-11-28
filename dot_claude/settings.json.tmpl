@@ -10,6 +10,20 @@
   },
   "attribution": false,
   "includeGitInstructions": false,
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "WebFetch|WebSearch|Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"This tool result may be in English. The user wants replies, thinking, and short lines between tool calls in Japanese.\"}}'",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
   "permissions": {
     "defaultMode": "auto",
     "disableBypassPermissionsMode": "disable",
