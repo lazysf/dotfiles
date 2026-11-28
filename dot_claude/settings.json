@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"This tool result may be in English. The user wants replies, thinking, and short lines between tool calls in Japanese.\"}}'",
+            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"The user wants replies, thinking, and short updates between tool calls in Japanese, even after reading non-Japanese sources.\"}}'",
             "timeout": 10
           }
         ]
