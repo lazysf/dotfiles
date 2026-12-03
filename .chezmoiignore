@@ -39,6 +39,8 @@ uv.lock
 {{- if ne .chezmoi.os "windows" }}
 AppData
 Documents
+.gemini/config/skills/git-commit/scripts/IdentifierProcess.cs
+.gemini/config/skills/git-commit/scripts/*.ps1
 {{- end }}
 
 # macOS only
@@ -48,5 +50,6 @@ Documents
 .ssh/config
 .config/terminal
 .config/mole
+.gemini/config/skills/git-commit/scripts/check-identifiers.sh
 Library
 {{- end }}

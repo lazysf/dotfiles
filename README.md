@@ -88,6 +88,7 @@ chezmoi apply
 
 ## 手作業が要るもの
 
+- Antigravity の権限設定: Antigravity が設定と同じファイルに状態値を書き込むため、`~/.gemini/config/config.json` は配布しません。Settings（または CLI の `/permissions`）で Terminal Sandbox を有効、Non-Workspace File Access を `ask` または `deny` のままにし、Permission Grants / Command Denylist の拒否対象に `.env`、`secrets`、`git push` を追加します。
 - macOS の Terminal プロファイル: [`dot_config/terminal/Main.terminal`](dot_config/terminal/Main.terminal) は配布されますが、Terminal への import は手で行います。
 - macOS の Parsec のクライアント設定（`personal`）: Parsec が設定と同じファイルに状態値を書き込むため、`~/.parsec/config.json` は配布しません。Parsec の Settings で Window Mode を Windowed、Immersive Mode を Keyboard、Swap Command and Ctrl for MacOS を Off にします。
 - Windows の VB-CABLE（`personal`）: winget に無いため、<https://vb-audio.com/Cable/> から Driver Pack の zip を取得し、展開した `VBCABLE_Setup_x64.exe` を管理者として実行します。導入後に再起動します。未導入ならセットアップスクリプトが手順を表示し、このページを開きます。
@@ -116,6 +117,7 @@ launchctl bootout "gui/$(id -u)/local.mole.weekly-check"
 
 - [`dot_claude/`](dot_claude/): `~/.claude/` へ配布する Claude Code の設定、hook、skills、mod。
 - [`dot_codex/`](dot_codex/): `~/.codex/` へ配布する Codex の設定。`config.toml` はファイルごとには配布せず、決めたキーだけを上書きします。
+- [`dot_gemini/`](dot_gemini/): `~/.gemini/config/` へ配布する Antigravity の設定と skills。`config.json` は配布せず、アプリ側で管理します。
 - [`scripts/`](scripts/): セットアップスクリプトと、commit 時の hook が呼ぶスクリプト。chezmoi は配布しません。
 - [`docs/`](docs/): 設計の理由（notes）と判断の記録（ADR）。一覧は [`docs/README.md`](docs/README.md)。
 - [`DEVELOPMENT.md`](DEVELOPMENT.md): source を直す時の環境構築と、変更の確かめ方。
