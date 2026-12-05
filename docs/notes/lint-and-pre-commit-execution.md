@@ -105,7 +105,7 @@ script は file を `od -N3` に入力のリダイレクトで渡し、先頭の
 
 ## settings の template を検査する hook
 
-`check-settings-template`（`scripts/check-settings-template.sh`）は、`dot_claude/settings.json.tmpl` を `chezmoi execute-template` で展開し、結果を `node` の `JSON.parse` で読む。`.tmpl` には `check-json` が掛からないため（[claude-code-settings-design.md](./claude-code-settings-design.md)）。展開するのは、commit する作業機の OS の分岐だけ。もう一方の OS の分岐は、その OS で commit した時に検査される。
+`check-settings-template`（`scripts/check-settings-template.sh`）は、`dot_claude/settings.json.tmpl` を `chezmoi execute-template` で展開し、結果を `node` の `JSON.parse` で読む。`.tmpl` には `check-json` が掛からないため（[claude-code-settings-design.md](./claude-code-settings-design.md)）。展開するのは、commit する作業機の OS の分岐だけ。もう一方の OS の分岐は、その OS で commit した時に検査される。`node` が見つからない時は、JSON の誤りと取り違えないよう、その旨を出して止める。
 
 JSON を読むのに `node` を使うのは、repo の `npm run lint` が既に `node` を前提にしているため。`jq` は Windows の作業機にはあるが、repo の package の一覧に無い。template は入力のリダイレクトで渡す。`check-ps1-bom` と同じく、`-` で始まる名前を option と読ませないため。
 

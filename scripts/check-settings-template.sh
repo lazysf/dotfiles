@@ -4,6 +4,12 @@
 
 set -u
 
+# node が無い時に、JSON の誤りと取り違えないよう先に止める。
+if ! command -v node >/dev/null 2>&1; then
+  echo "check-settings-template: node が見つからず、展開結果を検査できなかった。" >&2
+  exit 1
+fi
+
 status=0
 for file in "$@"; do
   # template は入力のリダイレクトで渡す。`-` で始まる名前を option と読ませないため。
