@@ -14,7 +14,7 @@ description: "Git の変更を commit する時に使う。「commit して」�
 3. 「変更の単位」に従って commit の範囲を決める。複数の commit に分かれるなら、手順 4 の後で、1 つずつ手順 5〜8 を回す。
 4. commit する変更の全体を `lapidary` で見直す。範囲が複数でも、分けずに 1 回で通す。分けて見ると、ある範囲の変更が別の範囲の記述を古くした箇所を見落とす。ユーザーが見直しは要らないと言った時は飛ばす。`lapidary` が commit できないと判定したら、止まって報告する。見直しで直したファイルが増えたら、手順 3 に戻って範囲を決め直す。見直しの後に変更を足した時は、足した分を通し直す。
 5. 範囲の path を `git add <path>` で stage する。stage と commit は別のコマンドで打つ。同じコマンドにすると、手順 6 の確認が stage 前の状態に当たる。
-6. `git diff --staged` を読み、意図しない削除、debug 出力、無関係な整形が無いか見る。秘密情報は目視で済ませず、staged diff を検索して確かめる。作業機の識別子は同梱 script で検査する。読み込んだ `SKILL.md` の親ディレクトリを基準に script の絶対 path を解決し、作業対象 repo のカレントディレクトリは変えない。Windows は `pwsh -NoProfile -NonInteractive -File "<skill directory>/scripts/check-identifiers.ps1"`、macOS は `sh "<skill directory>/scripts/check-identifiers.sh"` を実行する。exit 0 以外（script 不在、起動拒否を含む）では commit しない。自分の変更で検出された値は `~/` や `<user>` のようなプレースホルダへ置き換え、stage し直してから、もう一度検査する。
+6. `git diff --staged` を読み、意図しない削除、debug 出力、無関係な整形が無いか見る。秘密情報は目視で済ませず、staged diff を検索して確かめる。作業機の識別子は同梱 script で検査する。読み込んだ `SKILL.md` の親ディレクトリを基準に script の絶対 path を解決し、作業対象 repo のカレントディレクトリは変えない。Windows は `powershell -NoProfile -NonInteractive -File "<skill directory>/scripts/check-identifiers.ps1"`、macOS は `sh "<skill directory>/scripts/check-identifiers.sh"` を実行する。exit 0 以外（script 不在、起動拒否を含む）では commit しない。自分の変更で検出された値は `~/` や `<user>` のようなプレースホルダへ置き換え、stage し直してから、もう一度検査する。
 7. title の文字数をコマンドで測る。Windows は title を `(@'` と `'@).Length` の行で挟んだ here-string を PowerShell で実行し、macOS は `awk '{ print length; exit }' <<'EOF'` に heredoc で渡す。72 を超えたら description を縮めて、測り直す。目で数えると数文字ずれ、上限の近くで超える。72 以下になったら、message を標準入力（macOS は heredoc、Windows PowerShell は `@'` と `'@` の here-string を `git commit -F -` へパイプ）で渡して commit する。
 8. `git status -sb` と `git log -1 --format='%h %s'` で結果を確かめる。
 
@@ -69,13 +69,22 @@ credentials.files entries protected the same paths twice.
 EOF
 ```
 
+```powershell
+@'
+fix: drop the duplicated sandbox credential entries
+
+Why: Read deny rules are merged into the sandbox denyRead list, so the
+credentials.files entries protected the same paths twice.
+'@ | git commit -F -
+```
+
 ## Gotchas
 
 - pre-commit や commit-msg の hook が失敗した時、commit はできていない。ここで `--amend` すると 1 つ前の commit を書き換える。原因を直して stage し直し、新しい commit を作る。
 - 自動修正型の hook（末尾改行の補正、`markdownlint --fix` など）は、ファイルを書き換えたうえで失敗する。修正差分を `git diff` で確かめてから stage し直す。確かめずに stage すると、hook が何を変えたか分からないまま commit する。
 - hunk 単位の stage（`git add -p` / `-i`）はしない。agent は対話に答えられず、答えを流し込むと順番がずれて別の hunk が stage される。1 ファイル内で分ける必要が出たら、「止まる条件」に当たる。
-- 署名に失敗したら、迂回せず止まって報告する。
-- 再実行は 1 回だけ、index lock の競合のように再実行で解ける見込みがある失敗に限る。hook の失敗、conflict、権限エラーは、再実行しても変わらない。
+- 標準 sandbox ではワークスペースの `.git` への書き込みや、署名プログラム（`op-ssh-sign` など）・hook の起動が拒否される。`--no-gpg-sign` や `--no-verify` で迂回せず、必要な `git add` と `git commit` をそれぞれ単体で `BypassSandbox: true` で申請する。承認の拒否や sandbox 外での失敗に当たったら止まって報告する。
+- 同じ権限での再実行は 1 回だけ、index lock の競合のように再実行で解ける見込みがある失敗に限る。hook の検査失敗、conflict、明示的な拒否は、再実行しても変わらない。
 
 ## 出力
 

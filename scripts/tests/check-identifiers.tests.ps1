@@ -1,21 +1,32 @@
-﻿#Requires -Version 7.0
+﻿#Requires -Version 5.1
 $ErrorActionPreference = 'Stop'
+$shellName = if ($PSVersionTable.PSEdition -eq 'Core') { 'pwsh.exe' } else { 'powershell.exe' }
+$shellExe = Join-Path $PSHOME $shellName
+$latin1 = [Text.Encoding]::GetEncoding(28591)
 $scriptPath = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../check-identifiers.ps1'))
 $root = Join-Path ([IO.Path]::GetTempPath()) ('identifier-tests-' + [guid]::NewGuid().ToString('N'))
 $original = Get-Location
 $count = 0
 function Git {
-    & git.exe @args 2>$null
+    $savedPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        & git.exe @args 2>$null
+    } finally { $ErrorActionPreference = $savedPreference }
     if ($LASTEXITCODE -ne 0) { throw 'fixture git failed' }
 }
 function Probe([int]$expected, [string]$kind = '', [switch]$SafePath) {
-    $output = & pwsh -NoProfile -NonInteractive -File $scriptPath 2>&1
+    $savedPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $output = @(& $shellExe -NoProfile -NonInteractive -File $scriptPath 2>&1 | ForEach-Object { "$_" })
+    } finally { $ErrorActionPreference = $savedPreference }
     if ($LASTEXITCODE -ne $expected) { throw "unexpected exit in case $count" }
     $text = $output -join "`n"
     if ($SafePath -and ($text.Contains([char]27) -or $text -notmatch ': <path>')) { throw "unsafe path in case $count" }
     if ($kind -and $text -notmatch "${kind}: ") { throw "missing kind in case $count" }
     foreach ($value in @($HOME, $env:USER, $env:USERNAME, [Environment]::MachineName)) {
-        if ($value -and $text.Contains($value, [StringComparison]::OrdinalIgnoreCase)) { throw "identity leaked in case $count" }
+        if ($value -and $text.IndexOf($value, [StringComparison]::OrdinalIgnoreCase) -ge 0) { throw "identity leaked in case $count" }
     }
     $script:count++
 }
@@ -196,21 +207,21 @@ try {
     if ($files.Count) { throw 'empty diff failed' }
     $count++
     $argumentScript = Join-Path $root 'argument.ps1'
-    [IO.File]::WriteAllText($argumentScript, 'param([string]$Value); [Console]::Out.Write($Value)')
-    $dateValue = '2026-11-11T10:00:00'
-    $result = Invoke-IdentifierProcess -Executable (Join-Path $PSHOME 'pwsh.exe') -Arguments @('-NoProfile', '-NonInteractive', '-File', $argumentScript, $dateValue) -WorkingDirectory $root
-    if ([Text.Encoding]::UTF8.GetString($result) -cne $dateValue) { throw 'date argument changed' }
+    [IO.File]::WriteAllText($argumentScript, '[Console]::OutputEncoding = [Text.Encoding]::UTF8; [Console]::Out.Write(($args -join "|"))')
+    $specialValues = @('2026-11-11T10:00:00', '/Date(0)/', 'space and	tab', 'quote"in\middle', 'escaped\"quote', 'trailing\slash\', '')
+    $result = Invoke-IdentifierProcess -Executable $shellExe -Arguments (@('-NoProfile', '-NonInteractive', '-File', $argumentScript) + $specialValues) -WorkingDirectory $root
+    if ([Text.Encoding]::UTF8.GetString($result) -cne ($specialValues -join '|')) { throw 'argument roundtrip changed' }
     $count++
     foreach ($payload in @(
         '{', '{}',
         (@{ Executable = 'relative.exe'; WorkingDirectory = $root; Arguments = @() } | ConvertTo-Json -Compress),
-        (@{ Executable = (Join-Path $PSHOME 'pwsh.exe'); WorkingDirectory = $root; Arguments = @(7) } | ConvertTo-Json -Compress)
+        (@{ Executable = $shellExe; WorkingDirectory = $root; Arguments = @(7) } | ConvertTo-Json -Compress)
     )) {
         $invalidWorker = [Diagnostics.Process]::new()
-        $invalidWorker.StartInfo.FileName = Join-Path $PSHOME 'pwsh.exe'
+        $invalidWorker.StartInfo.FileName = $shellExe
         $invalidWorker.StartInfo.UseShellExecute = $false
         $invalidWorker.StartInfo.RedirectStandardInput = $true
-        foreach ($a in @('-NoProfile', '-NonInteractive', '-File', (Join-Path $PSScriptRoot '../identifier-worker.ps1'))) { $invalidWorker.StartInfo.ArgumentList.Add($a) }
+        $invalidWorker.StartInfo.Arguments = Format-IdentifierArguments @('-NoProfile', '-NonInteractive', '-File', (Join-Path $PSScriptRoot '../identifier-worker.ps1'))
         try {
             $null = $invalidWorker.Start()
             $invalidWorker.StandardInput.WriteLine($payload)
@@ -218,15 +229,17 @@ try {
             if (-not $invalidWorker.WaitForExit(5000) -or $invalidWorker.ExitCode -ne 1) { throw 'invalid worker request accepted' }
             $count++
         } finally {
-            if (-not $invalidWorker.HasExited) { $invalidWorker.Kill($true) }
+            if (-not $invalidWorker.HasExited) {
+                if ($PSVersionTable.PSEdition -eq 'Core') { $invalidWorker.Kill($true) } else { $invalidWorker.Kill() }
+            }
             $invalidWorker.Dispose()
         }
     }
-    $result = Invoke-IdentifierProcess -Executable (Join-Path $PSHOME 'pwsh.exe') -Arguments @('-NoProfile', '-NonInteractive', '-Command', '[Console]::Out.Write((''o'' * 200000)); [Console]::Error.Write((''e'' * 200000))') -WorkingDirectory $root
+    $result = Invoke-IdentifierProcess -Executable $shellExe -Arguments @('-NoProfile', '-NonInteractive', '-Command', '[Console]::Out.Write((''o'' * 200000)); [Console]::Error.Write((''e'' * 200000))') -WorkingDirectory $root
     if ($result.Length -ne 200000) { throw 'large output lost' }
     $count++
     foreach ($request in @(
-        @{ Executable = (Join-Path $PSHOME 'pwsh.exe'); Arguments = @('-NoProfile', '-Command', 'exit 7') },
+        @{ Executable = $shellExe; Arguments = @('-NoProfile', '-Command', 'exit 7') },
         @{ Executable = (Join-Path $root 'missing.exe'); Arguments = @() }
     )) {
         $failed = $false
@@ -237,12 +250,12 @@ try {
     $env:IDENTIFIER_TEST_ROOT = $root
     $grandchild = '[IO.File]::AppendAllText((Join-Path $env:IDENTIFIER_TEST_ROOT "pids.txt"), "$PID`n"); Start-Sleep -Seconds 30'
     $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($grandchild))
-    $child = '$p = [Diagnostics.Process]::new(); $p.StartInfo.FileName = Join-Path $PSHOME "pwsh.exe"; $p.StartInfo.UseShellExecute = $false; foreach($a in @("-NoProfile", "-EncodedCommand", "' + $encoded + '")){ $p.StartInfo.ArgumentList.Add($a) }; $null = $p.Start(); [IO.File]::AppendAllText((Join-Path $env:IDENTIFIER_TEST_ROOT "pids.txt"), "$PID`n"); Start-Sleep -Seconds 30'
+    $child = '$p = [Diagnostics.Process]::new(); $p.StartInfo.FileName = Join-Path $PSHOME "' + $shellName + '"; $p.StartInfo.UseShellExecute = $false; $p.StartInfo.Arguments = "-NoProfile -EncodedCommand ' + $encoded + '"; $null = $p.Start(); [IO.File]::AppendAllText((Join-Path $env:IDENTIFIER_TEST_ROOT "pids.txt"), "$PID`n"); Start-Sleep -Seconds 30'
     $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($child))
-    $parent = '$p = [Diagnostics.Process]::new(); $p.StartInfo.FileName = Join-Path $PSHOME "pwsh.exe"; $p.StartInfo.UseShellExecute = $false; foreach($a in @("-NoProfile", "-EncodedCommand", "' + $encoded + '")){ $p.StartInfo.ArgumentList.Add($a) }; $null = $p.Start()'
+    $parent = '$p = [Diagnostics.Process]::new(); $p.StartInfo.FileName = Join-Path $PSHOME "' + $shellName + '"; $p.StartInfo.UseShellExecute = $false; $p.StartInfo.Arguments = "-NoProfile -EncodedCommand ' + $encoded + '"; $null = $p.Start()'
     $timer = [Diagnostics.Stopwatch]::StartNew()
     $failed = $false
-    try { $null = Invoke-IdentifierProcess -Executable (Join-Path $PSHOME 'pwsh.exe') -Arguments @('-NoProfile', '-Command', $parent) -WorkingDirectory $root -TimeoutMilliseconds 4000 } catch { $failed = $true }
+    try { $null = Invoke-IdentifierProcess -Executable $shellExe -Arguments @('-NoProfile', '-Command', $parent) -WorkingDirectory $root -TimeoutMilliseconds 4000 } catch { $failed = $true }
     if (-not $failed -or $timer.Elapsed.TotalSeconds -ge 10) { throw 'pipe timeout failed' }
     $pids = @(Get-Content -LiteralPath (Join-Path $root 'pids.txt'))
     if ($pids.Count -ne 2) { throw 'descendant fixture failed' }
@@ -252,7 +265,7 @@ try {
         foreach ($bom in @($false, $true)) {
             $bytes = $encoding.GetBytes(' 上田 ')
             if ($bom) { $bytes = $encoding.GetPreamble() + $bytes }
-            $raw = [Text.Encoding]::Latin1.GetString($bytes)
+            $raw = $latin1.GetString($bytes)
             $lines = $raw.Split("`n")
             $patch = "diff --git a/probe b/probe`n--- /dev/null`n+++ b/probe`n@@ -0,0 +1,$($lines.Count) @@`n" + (($lines | ForEach-Object { '+' + $_ }) -join "`n") + "`n\ No newline at end of file`n"
             $segments = @(Get-IdentifierAddedSegments $patch)
@@ -261,10 +274,10 @@ try {
         }
     }
     $worker = [Diagnostics.Process]::new()
-    $worker.StartInfo.FileName = Join-Path $PSHOME 'pwsh.exe'
+    $worker.StartInfo.FileName = $shellExe
     $worker.StartInfo.UseShellExecute = $false
     $worker.StartInfo.RedirectStandardInput = $true
-    foreach ($a in @('-NoProfile', '-NonInteractive', '-File', (Join-Path $PSScriptRoot '../identifier-worker.ps1'))) { $worker.StartInfo.ArgumentList.Add($a) }
+    $worker.StartInfo.Arguments = Format-IdentifierArguments @('-NoProfile', '-NonInteractive', '-File', (Join-Path $PSScriptRoot '../identifier-worker.ps1'))
     try {
         $null = $worker.Start()
         $worker.StandardInput.Close()
@@ -276,7 +289,9 @@ try {
         if (-not $failed) { throw 'invalid job assignment accepted' }
         $count += 2
     } finally {
-        if (-not $worker.HasExited) { $worker.Kill($true) }
+        if (-not $worker.HasExited) {
+            if ($PSVersionTable.PSEdition -eq 'Core') { $worker.Kill($true) } else { $worker.Kill() }
+        }
         $worker.Dispose()
     }
     Write-Output "PASS: $count cases"

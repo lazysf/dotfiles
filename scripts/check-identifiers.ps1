@@ -1,4 +1,4 @@
-﻿#Requires -Version 7.0
+﻿#Requires -Version 5.1
 # Windows では Git 同梱の sh を起動できない sandbox があるため、Git 以外は .NET で処理する。
 $ErrorActionPreference = 'Stop'
 
@@ -30,16 +30,17 @@ try {
         host = '(?i:' + [regex]::Escape($hostValue) + ')'
     }
     $reports = [Collections.Generic.List[string]]::new()
-    $contentEncodings = @([Text.Encoding]::UTF8, [Text.Encoding]::Unicode, [Text.Encoding]::BigEndianUnicode, [Text.Encoding]::Latin1)
+    $latin1 = [Text.Encoding]::GetEncoding(28591)
+    $contentEncodings = @([Text.Encoding]::UTF8, [Text.Encoding]::Unicode, [Text.Encoding]::BigEndianUnicode, $latin1)
     $names = Invoke-GitDiff @('--name-only', '-z')
-    $paths = @($names.Split([char]0, [StringSplitOptions]::RemoveEmptyEntries))
-    $patch = Invoke-GitDiff -DiffArguments @('-U0', '--text', '--src-prefix=a/', '--dst-prefix=b/') -OutputEncoding ([Text.Encoding]::Latin1)
+    $paths = @($names.Split([char[]]@([char]0), [StringSplitOptions]::RemoveEmptyEntries))
+    $patch = Invoke-GitDiff -DiffArguments @('-U0', '--text', '--src-prefix=a/', '--dst-prefix=b/') -OutputEncoding $latin1
     $files = Get-IdentifierPatchFiles -Patch $patch -Paths $paths
     foreach ($path in $paths) {
         $added = [Collections.Generic.List[string]]::new()
         $added.Add($path)
         foreach ($segment in $files[$path]) {
-            $bytes = [Text.Encoding]::Latin1.GetBytes($segment)
+            $bytes = $latin1.GetBytes($segment)
             foreach ($encoding in $contentEncodings) {
                 $added.Add($encoding.GetString($bytes))
                 if ($encoding.CodePage -in @(1200, 1201) -and $bytes.Length -gt 1) {

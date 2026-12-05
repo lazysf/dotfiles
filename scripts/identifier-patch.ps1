@@ -1,4 +1,4 @@
-﻿#Requires -Version 7.0
+﻿#Requires -Version 5.1
 function Get-IdentifierAddedSegments {
     param([string]$Patch)
     $segment = [Text.StringBuilder]::new()
@@ -84,7 +84,7 @@ function ConvertFrom-IdentifierGitPath {
             else { $bytes.Add([byte]$character) }
         }
         $raw = $bytes.ToArray()
-    } else { $raw = [Text.Encoding]::Latin1.GetBytes($Path) }
+    } else { $raw = [Text.Encoding]::GetEncoding(28591).GetBytes($Path) }
     $decoded = [Text.UTF8Encoding]::new($false, $true).GetString($raw)
     if (-not $decoded.StartsWith('b/', [StringComparison]::Ordinal)) { throw 'invalid path prefix' }
     return $decoded.Substring(2)

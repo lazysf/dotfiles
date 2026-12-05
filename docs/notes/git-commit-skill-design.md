@@ -1,6 +1,6 @@
 # git-commit skill の設計
 
-- Date: 2026-12-05
+- Date: 2026-12-06
 - 出典: [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) の `skills/caveman-commit/SKILL.md` / [Best practices for skill creators](https://agentskills.io/skill-creation/best-practices) / [Extend Claude with skills](https://code.claude.com/docs/en/skills)（2026-11-08 と 2026-11-10 確認。`${CLAUDE_SKILL_DIR}` を含む） / [Using scripts](https://agentskills.io/skill-creation/using-scripts)（2026-11-10 確認） / [Optimizing skill descriptions](https://agentskills.io/skill-creation/optimizing-descriptions) / この repo の commit 履歴の実測 / 使い捨て repo での prek の実測 / Claude Code の session の記録 / 使い捨て repo での skill の版の比較
 
 `git-commit` skill が今の形になっている理由を残す。skill 本体を読んでも分からない前提と実測に絞る。
@@ -195,13 +195,15 @@ Codex の `workspace-write` は、書き込み可能な root 内でも `.git` �
 
 同じ権限での再実行と、正式な承認を得た実行経路への切替を区別する必要がある。Auto-review は必要な申請を審査するもので、sandbox の権限を広げる設定ではない（[Auto-review](https://learn.chatgpt.com/docs/sandboxing/auto-review)）。Codex の skill は、`git add` と `git commit` をそのコマンドだけに限って申請することと、拒否されたら止まることを Gotchas に持つ。申請の一般的な規定は `dot_codex/AGENTS.md` の「権限」にある。
 
-Claude 側の配布設定は、Windows 以外で `allowUnsandboxedCommands: false` を持つ（Windows に配らない理由は [claude-code-settings-design.md](./claude-code-settings-design.md) の「Windows には strict sandbox mode を配らない」）。公式仕様では sandbox 外への再試行を禁止する設定であり、Codex の承認経路を機械的に移植しない（[Claude Code sandboxing](https://code.claude.com/docs/en/sandboxing)）。Claude 側の skill は、署名の失敗で迂回せず止まることと、再実行を 1 回に限ることを Gotchas に持つ。作業指示と実行権限を分け、deny を迂回しない意図は共通にする。
+Claude 側の配布設定は、Windows 以外で `allowUnsandboxedCommands: false` を持つ（Windows に配らない理由は [claude-code-settings-design.md](./claude-code-settings-design.md) の「Windows には strict sandbox mode を配らない」）。公式仕様では sandbox 外への再試行を禁止する設定であり、Codex の承認経路を機械的に移植しない（[Claude Code sandboxing](https://code.claude.com/docs/en/sandboxing)）。Claude 側の skill は、署名の失敗で迂回せず止まることと、再実行を 1 回に限ることを Gotchas に持つ。Antigravity の標準 sandbox もワークスペースの `.git` への書き込み（`index.lock` の作成）や署名プログラム（`op-ssh-sign` など）・hook の起動を拒否するため（2026-12-06 実測）、Antigravity の skill は必要な `git add` と `git commit` をそれぞれ単体で `BypassSandbox: true` で申請し、承認の拒否や sandbox 外での失敗では止まることを Gotchas に持つ。作業指示と実行権限を分け、deny を迂回しない意図は共通にする。
 
 ## Codex の OS ごとの識別子検査
 
-Codex は Windows で PowerShell 7 版、macOS で既存の sh 版を使う。正本は `scripts/check-identifiers.ps1` と `scripts/check-identifiers.sh`。Codex の配布用 template は chezmoi の `include` で取り込む。Claude Code と prek は sh 版を使う。検査対象の変更は両実装の回帰確認が必要になる。
+Codex と Antigravity は Windows で PowerShell 版、macOS で既存の sh 版を使う。正本は `scripts/check-identifiers.ps1` と `scripts/check-identifiers.sh`。配布用 template は chezmoi の `include` で取り込む。Claude Code と prek は sh 版を使う。検査対象の変更は両実装の回帰確認が必要になる。
 
 Windows の Codex CLI 0.167.0-alpha.3.2、PowerShell 7.6.9、`workspace-write`、Windows sandbox の設定値 `mxc` で、Git 同梱の sh は起動時に `0xC0000142` になった（2026-11-11）。PowerShell 7 は起動できるため、既存の Claude・hook の実装を置き換えず Windows 版を持つ。
+
+Windows の Antigravity 2.0 session（2026-12-05 実測）では、`run_command` が Windows PowerShell `5.1.26100.10068`（`powershell.exe`）で動き、標準 sandbox（AppContainer）内では Git 同梱の `sh.exe` が `0xC0000022` で失敗した。`%LOCALAPPDATA%\Microsoft\WindowsApps\pwsh.exe`（PowerShell `7.7.0` の AppExecutionAlias）も `The file cannot be accessed by the system` で起動できなかった。`powershell.exe`、`Add-Type`、Job Object は標準 sandbox 内で動いたため、正本の PowerShell 版は最低要件を 5.1 にし、Codex は `pwsh`、Antigravity は `powershell` で呼ぶ。
 
 script の場所は読み込んだ SKILL.md を基準に解決し、検査対象 repo のカレントディレクトリは維持する。公式の user scope は `~/.agents/skills` だが、この repo の `~/.codex/skills` の配布先は移行しない。専用の directory 変数や shell の tilde 展開にも依存しない。
 
@@ -217,9 +219,9 @@ Windows 版は追加行用の全体 diff と `--name-only -z` をそれぞれ 1 
 - 同じ staged diff が、OS によって通ったり止まったりした commit が実際に起きた時。
 - sh 版だけが見逃した識別子が、commit に残った時。
 
-Windows 版は Job Object に所属させた worker へ開始指示を送り、その後に Git を起動する。Job の handle は controller だけが保持する。起動と両 stream の byte 回収を合わせて 30 秒、Job の停止確認と stream の後始末は最大 5 秒。親が先に終了しても子孫を Job ごと終了できる。初期化・所属に失敗した場合は Git を起動しない。新しい package は使わず、同梱の C# helper を Add-Type で読み込む。
+Windows 版は Job Object に所属させた worker へ UTF-8 の JSON で開始指示を送り、その後に Git を起動する。Job の handle は controller だけが保持する。起動と両 stream の byte 回収を合わせて 30 秒、Job の停止確認と stream の後始末は最大 5 秒。親が先に終了しても子孫を Job ごと終了できる。初期化・所属に失敗した場合は Git を起動しない。新しい package は使わず、同梱の C# helper を Add-Type で読み込む。Windows PowerShell 5.1 には `ProcessStartInfo.ArgumentList` が無いため、引数は `CommandLineToArgvW` の逆変換で組み立てて `ProcessStartInfo.Arguments` に渡す。Latin1 は両ランタイムにあるコードページ `28591`（`GetEncoding(28591)`）を使う。
 
-worker は JSON の文字列を `System.Text.Json.JsonDocument` の `GetString()` で読み出す。ISO-8601 の形の引数も日付へ変換しない。`ConvertFrom-Json -DateKind String` は PowerShell 7.5 以降の機能なので、最低要件の 7.0 を保つため使わない。
+worker は PowerShell 7 では `System.Text.Json.JsonDocument` の `GetString()`、Windows PowerShell 5.1 では `JsonReaderWriterFactory.CreateJsonReader` と `XmlDocument` で JSON の型と文字列を読み出す。どちらも ISO-8601 や `\/Date(...)\/` の形の引数を日付へ変換しない。`ConvertFrom-Json` は 5.1 で `\/Date(...)\/`、7.0〜7.4 で ISO-8601 を変換するため使わない。
 
 両 OS の診断は path の識別子を伏せる。sh 版は既存の awk で環境変数の値を固定文字列として照合し、quoted path や制御文字を含む path は <path> に倒す。正本の修正は Codex・Claude Code・prek に効く。
 
@@ -227,7 +229,7 @@ PowerShell 版は制御文字か `"` を含む path を `<path>` と表示する
 
 2026-11-11 に PowerShell の全 82 ケースが成功した。subdirectory からの起動、日付形式の path と引数、ESC を含む path の診断、全体 patch の不正な header・hunk・path の拒否を含む。指定の 3 回帰ケースは修正前の実装でそれぞれ失敗し、修正後に成功した。
 
-Windows 版は path の識別子も伏せ、Git の生のエラーを出さない。検査不能も非ゼロ終了にする。実行ポリシーや sandbox を変更して通さない。回帰検査は `pwsh -NoProfile -NonInteractive -File scripts/tests/check-identifiers.tests.ps1`。一時 repo を削除し、commit は作らない。2026-11-11 に Windows の 54 ケースが成功した。文字内部に LF byte を含む UTF-16、BOM、終端改行、親終了後の子孫による pipe 保持・子孫の終了、worker の開始前 EOF を含む。別の確認で Job 外の対照プロセスの存続と、生成した一式だけでの起動を確認した。
+Windows 版は path の識別子も伏せ、Git の生のエラーを出さない。検査不能も非ゼロ終了にする。実行ポリシーや sandbox を変更して通さない。回帰検査は `powershell -NoProfile -NonInteractive -File scripts/tests/check-identifiers.tests.ps1` と `pwsh -NoProfile -NonInteractive -File scripts/tests/check-identifiers.tests.ps1`。一時 repo を削除し、commit は作らない。2026-11-11 に Windows の 54 ケースが成功した。文字内部に LF byte を含む UTF-16、BOM、終端改行、親終了後の子孫による pipe 保持・子孫の終了、worker の開始前 EOF を含む。別の確認で Job 外の対照プロセスの存続と、生成した一式だけでの起動を確認した。2026-12-05 に引数エスケープの往復を含む 85 ケースが、標準 sandbox 内の Windows PowerShell `5.1.26100.10068` と sandbox 外の PowerShell `7.7.0` の双方で成功した。
 
 2026-11-11 に macOS の Codex `workspace-write` sandbox 内で、`sh scripts/tests/check-identifiers.tests.sh` の 10 ケースが成功した。同じ suite の検査対象だけを配布済み `~/.codex/skills/git-commit/scripts/check-identifiers.sh` に差し替えた実行も成功した。診断の識別子漏えい防止と、`diff.ignoreSubmodules=all` 下の staged gitlink の path 検査を含む。別の一時 repo では、配布済み sh が stage なし・識別子なしで exit 0、実行環境の home を追加した場合に exit 1 を返した。診断に実際の home・user・host が含まれないことも確認した。存在しない script path は exit 127 になった。
 
