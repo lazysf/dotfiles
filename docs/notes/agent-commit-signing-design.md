@@ -99,7 +99,7 @@ Windows の Git Bash では、専用の agent の PID は `/proc/<pid>/cmdline` 
 
 macOS では、Terminal で `ps -axww -o pid=,uid=,comm=,args=` を実行する。同じユーザーの `ssh-agent` のうち、起動引数の `-a` が `~/.local/state/agent-signing/agent.sock` を指すものが 1 件だけなら、その PID に `kill -TERM <pid>` を実行する。ユーザーがこの手順を実行すると、プロセスと socket のファイルが両方消えた（2026-11-07 実測）。
 
-Claude Code の新しい session で agent を自動起動させない場合は、`dot_claude/settings.json` から `SessionStart` hook を外す。この設定は全作業機に配られ、作業機ごとに止める仕組みは用意していない。
+Claude Code の新しい session で agent を自動起動させない場合は、`dot_claude/settings.json.tmpl` から `SessionStart` hook を外す。この設定は全作業機に配られ、作業機ごとに止める仕組みは用意していない。
 
 ## `~/.ssh` への書き込みを止める
 

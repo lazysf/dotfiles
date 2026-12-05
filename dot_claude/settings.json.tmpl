@@ -40,7 +40,9 @@
   },
   "sandbox": {
     "enabled": true,
+{{- if ne .chezmoi.os "windows" }}
     "allowUnsandboxedCommands": false,
+{{- end }}
     "filesystem": {
       "allowWrite": [
         "~/.cache/prek/"

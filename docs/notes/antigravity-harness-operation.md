@@ -20,7 +20,7 @@
 
 `~/.gemini/config/config.json` は `userSettings`、`globalPermissionGrants`、plugin の状態を持つ。Antigravity 本体と Language Server がこのファイルをアトミックに書き換える。同梱の `plugin` スキルも手編集を禁じているため、chezmoi の管理対象にしない。
 
-`dot_claude/settings.json` の `deny` に相当する自前の `PreToolUse` hook も置かない。理由は 3 つある。
+`dot_claude/settings.json.tmpl` の `deny` に相当する自前の `PreToolUse` hook も置かない。理由は 3 つある。
 
 - 既定の保護範囲が広い。Antigravity の Terminal Sandbox は既定で `.env`、`~/.ssh`、`~/.git-credentials`、ワークスペース外を不可視化する。Non-Workspace File Access も既定でワークスペース外の読み書きを止める。Claude Code のように既定で PC 全体を読める前提ではない。
 - 本体にネイティブの拒否機構がある。Settings の Permission Grants（`Deny > Ask > Allow`）と Command Denylist はインプロセスで評価される。ワークスペース内の `.env`・`secrets` や `git push` の明示的な拒否は、本体の設定で足りる（手順は `README.md` の「手作業が要るもの」）。
