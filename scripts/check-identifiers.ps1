@@ -18,7 +18,8 @@ try {
     if (-not $HOME -or -not $userValue -or -not $hostValue) { throw 'identity unavailable' }
     $homeValue = $HOME.TrimEnd('/', '\')
     $patterns = [ordered]@{
-        home = '(?i:' + [regex]::Escape($homeValue).Replace('\\', '[\\/]') + ')'
+        # 後ろに英数字か _ が続く時は当てない。C:\Users\<user>x のような別のアカウントの home を拾わないため。
+        home = '(?i:' + [regex]::Escape($homeValue).Replace('\\', '[\\/]') + '(?![A-Za-z0-9_]))'
         user = '(?i:(?<![\p{L}\p{N}_])' + [regex]::Escape($userValue) + '(?![\p{L}\p{N}_]))'
         host = '(?i:(?<![\p{L}\p{N}_])' + [regex]::Escape($hostValue) + '(?![\p{L}\p{N}_]))'
     }

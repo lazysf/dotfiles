@@ -71,7 +71,9 @@ try {
     Probe 0
     [IO.File]::WriteAllText((Join-Path $PWD 'probe.txt'), $HOME)
     Probe 0
-    foreach ($value in @($HOME, $HOME.Replace('\', '/'))) { Stage $value; Probe 1 home }
+    foreach ($value in @($HOME, $HOME.Replace('\', '/'), ($HOME + ' '), ($HOME + '\x'))) { Stage $value; Probe 1 home }
+    # 名前が同じ文字で始まる別のアカウントの home は当てない。
+    Stage ($HOME + 'x'); Probe 0
     $userValue = if ($env:USER) { $env:USER } else { $env:USERNAME }
     $hostValue = [Environment]::MachineName.Split('.')[0]
     foreach ($pair in @(@($userValue, 'user'), @($hostValue, 'host'))) {

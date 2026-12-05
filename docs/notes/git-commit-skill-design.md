@@ -103,7 +103,8 @@ Windows でも同じ手順で動く。OS で分岐する設定は持たない。
 - Windows の desktop app では、本文の `${CLAUDE_SKILL_DIR}` は `C:/Users/<user>/.claude/skills/git-commit` のような、ドライブ文字付きの `/` 区切りの path に置き換わった。本文の冒頭に付く base directory の行だけは `\` 区切りだった（2026-11-11、apply 後の新しい session で実測）。その session で、置き換わった path を `sh` で呼ぶと、exit は stage なしで 0、home を含むファイルで 1、存在しない script で 127 だった。`\` 区切りの絶対パスでも `sh` が script を実行できることは、別に確かめた（2026-11-11）。
 - mac の desktop app では、本文の `${CLAUDE_SKILL_DIR}` は `/Users/<user>/.claude/skills/git-commit` の絶対パスに置き換わり、base directory の行と同じ形だった。skill の引数に書いた `${CLAUDE_SKILL_DIR}` も同じ path に置き換わった（2026-11-15、apply 後の session で実測）。置き換わった path を sandbox の中の `sh` で呼ぶと、使い捨ての repo で、exit は stage なしで 0、home を含むファイルで 1（種類は `home` と `user`）、存在しない script で 127 だった。
 - script が見つからない時は、`sh` 自身のエラーが home の絶対パスを含む。報告に写す時はプレースホルダへ置き換える。
-- Git Bash の `$HOME` は `/c/Users/<user>` の形なので、home の検査は `C:\Users\<user>` と `C:/Users/<user>` の形には当たらない。どちらの形も、ユーザー名の検査が止めた（2026-11-11、使い捨ての repo で実測。exit 1、種類は `user`）。Git Bash では `USER` が空で、script は `USERNAME` を読む。
+- Git Bash の `$HOME` は `/c/Users/<user>` の形なので、`$HOME` だけでは `C:\Users\<user>` と `C:/Users/<user>` の形に当たらない。そのため script は、`cygpath` がある時だけ、`cygpath -w` と `cygpath -m` で求めた 2 つの形も、大文字と小文字を区別せずに home として探す。後ろに英数字か `_` が続く時は当てず、`C:\Users\<user>x` のような別のアカウントの home を拾わない。PowerShell 版の home の照合も同じ境界にしている。mac には `cygpath` が無いので、mac の検査は変わらない。ユーザー名の検査に任せないのは、profile のフォルダ名が `USERNAME` と違う作業機では、home の path にユーザー名が入らないため。フォルダ名と `USERNAME` が同じこの作業機では、どちらの形もユーザー名の検査が止めた（2026-11-11 と 2026-12-05、使い捨ての repo で `C:\Users\<user>\x` の 1 行を stage。`cygpath` を使う前の script で exit 1、種類は `user`）。今の script は同じファイルを `home` と `user` の両方で止める。Git Bash では `USER` が空で、script は `USERNAME` を読む。
+- `sh scripts/tests/check-identifiers.tests.sh` は、Windows の Git Bash（`uname -s` が `MINGW`、`MSYS`、`CYGWIN` で始まる時）では `"` を含む名前のファイルのケースを飛ばす。Windows のファイル名には `"` を使えず、Git Bash でこの名前を作ると、`git add` が pathspec の不一致で終わるため。飛ばさなかった時は、suite がそこで止まっていた。2026-12-05 に Windows の Git Bash で、`cygpath` の偽物で Windows の形を模した 6 ケースを含む 15 ケースが通った。mac では 16 ケースになる。同じ日に、境界の 3 ケースを足した PowerShell 版の 85 ケースも通った。
 
 macOS の Claude Code desktop app の sandbox の中でも、配布済みの sh は動く（2026-11-11 に実測）。script の path は `${CLAUDE_SKILL_DIR}` を通さず、絶対パスで渡した。
 
@@ -208,7 +209,7 @@ script の場所は読み込んだ SKILL.md を基準に解決し、検査対象
 
 Windows 版は追加行用の全体 diff と `--name-only -z` をそれぞれ 1 回取得する。全体 diff は `diff --git` で分割し、内容の所属先は `+++ b/...` から取る。Git の quoted path は byte に戻してから UTF-8 で decode する。ファイルごとの pathspec を使わないため、subdirectory から起動しても root からの path を取り違えない。header のない hunk、行数の不一致、変更名があるのに空の patch は検査不能として終了する。追加行のないファイルの path も name-only の結果で検査する。
 
-両実装の照合条件は同一ではない。home は PowerShell 版では大文字小文字を区別せず、sh 版では区別する。user と host の語境界は、PowerShell 版では `\p{L}`・`\p{N}`・`_` に隣接しないこと、sh 版では `grep -w` の定義に従う。sh 版の定義は実行環境の locale にも依存する。PowerShell 版は上記の UTF-16 decode を行うが、sh 版は明示的な UTF-16 decode を行わない。
+両実装の照合条件は同一ではない。home は PowerShell 版では大文字小文字を区別せず、後ろに英数字か `_` が続く時は当てない。sh 版では `$HOME` の形を大文字小文字を区別して前方一致で探し、`cygpath` で求めた Windows の形だけを PowerShell 版と同じ条件で探す。user と host の語境界は、PowerShell 版では `\p{L}`・`\p{N}`・`_` に隣接しないこと、sh 版では `grep -w` の定義に従う。sh 版の定義は実行環境の locale にも依存する。PowerShell 版は上記の UTF-16 decode を行うが、sh 版は明示的な UTF-16 decode を行わない。
 
 この違いは揃えていない。home の大文字小文字と UTF-16 の decode は、PowerShell 版が sh 版より多く止める向きの違い。語境界は locale によって向きが変わる。たとえば C locale の `grep -w` は ASCII 以外の文字を語の外と見るので、隣に ASCII 以外の文字が付いたユーザー名は、sh 版だけが止める。揃えるには、sh 版に UTF-16 の decode と Unicode の語境界を足すか、PowerShell 版の検出を減らすことになる。前者は POSIX の `sh` と `awk` だけでは書きにくく、後者は Windows で見つけていたものを見逃すようになる。次のどれかが起きたら揃えるかを決め直す。
 
