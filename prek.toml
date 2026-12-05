@@ -55,6 +55,13 @@ entry = "scripts/check-ps1-bom.sh"
 files = '(?i)\.ps1$'
 
 [[repos.hooks]]
+id = "check-settings-template"
+name = "check-settings-template"
+language = "script"
+entry = "scripts/check-settings-template.sh"
+files = '^dot_claude/settings\.json\.tmpl$'
+
+[[repos.hooks]]
 id = "check-commit-msg"
 name = "check-commit-msg"
 language = "script"

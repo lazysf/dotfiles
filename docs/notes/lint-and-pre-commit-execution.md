@@ -1,7 +1,7 @@
 # lint / pre-commit の実行経路
 
-- Date: 2026-11-18
-- 出典: `prek.toml` / `scripts/check-identifiers.sh` / `scripts/check-commit-msg.sh` / [prek Configuration](https://prek.j178.dev/configuration/) / [prek Configuration Reference](https://prek.j178.dev/reference/configuration/) / [prek Local Hooks](https://prek.j178.dev/local-hooks/) / [tombi-toml/tombi-pre-commit](https://github.com/tombi-toml/tombi-pre-commit) / `node_modules/.bin/tombi --help` / `.rumdl.toml` / `package.json` / `.git/hooks/pre-commit` / `prek --version` / 使い捨て repo での `git commit` 実測 / [rumdl](https://github.com/rvben/rumdl) / [rumdl Global Settings](https://rumdl.dev/global-settings/) / [rumdl Stability and Compatibility](https://rumdl.dev/stability/) / [rvben/rumdl-pre-commit](https://github.com/rvben/rumdl-pre-commit)（2026-11-09 確認） / rumdl 0.3.2 での repo 全体の実測と、`rumdl config --defaults`（2026-11-09） / markdownlint 0.40.0 の API による rule 単体実測 / commit `bee3e4a` `e4a4b49`
+- Date: 2026-12-05
+- 出典: `prek.toml` / `scripts/check-identifiers.sh` / `scripts/check-commit-msg.sh` / `scripts/check-settings-template.sh` / [prek Configuration](https://prek.j178.dev/configuration/) / [prek Configuration Reference](https://prek.j178.dev/reference/configuration/) / [prek Local Hooks](https://prek.j178.dev/local-hooks/) / [tombi-toml/tombi-pre-commit](https://github.com/tombi-toml/tombi-pre-commit) / `node_modules/.bin/tombi --help` / `.rumdl.toml` / `package.json` / `.git/hooks/pre-commit` / `prek --version` / 使い捨て repo での `git commit` 実測 / [rumdl](https://github.com/rvben/rumdl) / [rumdl Global Settings](https://rumdl.dev/global-settings/) / [rumdl Stability and Compatibility](https://rumdl.dev/stability/) / [rvben/rumdl-pre-commit](https://github.com/rvben/rumdl-pre-commit)（2026-11-09 確認） / rumdl 0.3.2 での repo 全体の実測と、`rumdl config --defaults`（2026-11-09） / markdownlint 0.40.0 の API による rule 単体実測 / commit `bee3e4a` `e4a4b49`
 
 Markdown（rumdl）と TOML（tombi）の lint は、それぞれ「手で走らせる経路」と「commit 時に走る経路」の 2 本ある。同じ設定ファイルを読むが、実行する binary は別。設定を触る前にどちらが動くかを取り違えないための記録。
 
@@ -102,6 +102,14 @@ commit-msg の shim は `prek install` で入る。shim を足す前に `prek in
 script は file を `od -N3` に入力のリダイレクトで渡し、先頭の 3 byte を読む。引数で渡すと、`-` で始まる名前を option と読み違えて失敗するため。`od` が失敗した時は、BOM の判定とは分けて「読めない」と報告する。`od` の出力の空白は、引用しない展開で落として連結する。連結に使う `printf` は shell の組み込みで、`tr` のような外部の command を起動しない。`od` の出力は 16 進数と空白だけなので、パス名の展開も起きない。
 
 2026-11-09 に、script を直接呼ぶと、BOM 付きは名前が `-` で始まっても exit 0、BOM の無いもの、空の file、存在しない path、読む権限の無い file は exit 1 だった。`prek run check-ps1-bom --files` でも、BOM の無い `.ps1` と `.PS1` で止まり、BOM 付きでは通った。`.ps1.tmpl` は対象にならなかった。
+
+## settings の template を検査する hook
+
+`check-settings-template`（`scripts/check-settings-template.sh`）は、`dot_claude/settings.json.tmpl` を `chezmoi execute-template` で展開し、結果を `node` の `JSON.parse` で読む。`.tmpl` には `check-json` が掛からないため（[claude-code-settings-design.md](./claude-code-settings-design.md)）。展開するのは、commit する作業機の OS の分岐だけ。もう一方の OS の分岐は、その OS で commit した時に検査される。
+
+JSON を読むのに `node` を使うのは、repo の `npm run lint` が既に `node` を前提にしているため。`jq` は Windows の作業機にはあるが、repo の package の一覧に無い。template は入力のリダイレクトで渡す。`check-ps1-bom` と同じく、`-` で始まる名前を option と読ませないため。
+
+2026-12-05 に Windows の Git Bash（chezmoi と node は WinGet と nvm のもの）で、script を直接呼ぶと、今の settings と正しい JSON の template は exit 0 だった。末尾にカンマのある JSON、壊れた template の記法、存在しない path は exit 1 だった。`prek run check-settings-template --files` は、settings で Passed になり、対象外の file では Skipped になった。mac と、mac の Claude Code の sandbox の中からの commit では、まだ試していない。
 
 ## Windows での実測
 
