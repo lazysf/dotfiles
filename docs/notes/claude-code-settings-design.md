@@ -5,7 +5,7 @@
 
 `dot_claude/settings.json.tmpl` が今の形になっている理由を残す。
 
-`.tmpl` にしているのは、`sandbox.allowUnsandboxedCommands: false` を Windows に配らないため（「Windows には strict sandbox mode を配らない」）。ほかのキーは全作業機に同じ内容を配る。`.tmpl` なので、pre-commit の `check-json` はこのファイルを検証しない。変更したら、`chezmoi execute-template < dot_claude/settings.json.tmpl` の結果を JSON として読めるかを確かめる。xlwright plugin の `extraKnownMarketplaces` と `enabledPlugins` は Windows の作業機にだけ入れていたが、2026-11-28 にユーザーの判断で消した。
+`.tmpl` にしているのは、`sandbox.allowUnsandboxedCommands: false` を Windows に配らないため（「Windows には strict sandbox mode を配らない」）。ほかのキーは全作業機に同じ内容を配る。`.tmpl` なので、pre-commit の `check-json` はこのファイルを検証しない。代わりに `check-settings-template` の hook が、commit する作業機の OS で展開した結果を JSON として読む（[lint-and-pre-commit-execution.md](./lint-and-pre-commit-execution.md) の「settings の template を検査する hook」）。xlwright plugin の `extraKnownMarketplaces` と `enabledPlugins` は Windows の作業機にだけ入れていたが、2026-11-28 にユーザーの判断で消した。
 
 source から消しても、Windows に clone 済みの marketplace と install 済みの plugin は残ると見ている。plugin loading docs によると、plugin は session の開始時に `installed_plugins.json` と cache から読まれる（docs からの読みで、実測していない）。公式の plugins docs によると、`claude plugin marketplace remove <name>` は marketplace を消し、そこから入れた plugin を uninstall して、settings の `enabledPlugins` の entry も消す。
 
@@ -246,7 +246,13 @@ Windows では、エージェントのコマンドを主に PowerShell tool で�
 - PowerShell tool の `Get-Content` は、deny rule に当たる path で拒否された。存在しない `~/.ssh/claude-probe-missing`、`~/.aws/claude-probe-missing`、作業ディレクトリの中の `claude-probe-missing/.env` の 3 つを試した。文言は「get-content targeting '<path>' was blocked」で、作業ディレクトリの外は読めない、という説明が続いた。ただし deny rule に当たらない `~/claude-probe-missing` と `~/.config/claude-probe-missing` は拒否されず、ファイルが無いというエラーで終わった。作業ディレクトリの中の `.env` も拒否されたので、止めたのは作業ディレクトリの制限ではなく `Read` の deny rule と見ている。
 - 同じ session で、存在しない `~/.ssh/claude-probe-missing` をほかの読み方でも試した。alias の `cat` と `Select-String -Path` は、`Get-Content` と同じ文言で拒否された。.NET の `[System.IO.File]::ReadAllText`、`cmd /c type`、子の `pwsh -NoProfile -Command 'Get-Content ...'` は、deny rule にも classifier にも止められず、ファイルが無いというエラーで終わった。
 
-permissions docs は、`Read` の deny が効く先として、組み込みのファイルツールと、Bash の `cat` や `sed` のような Claude Code が認識するコマンドを挙げ、PowerShell には触れていない。上の実測では、PowerShell の cmdlet がファイルの path を引数に取る形には deny rule が効いた。.NET の method、`cmd`、子の `pwsh` に渡した文字列の中の path には効かなかった。Windows には sandbox も無いので、これらの読み方で credential を読むのを止めうるのは、auto mode の classifier だけになる。classifier が止めるかは確かめていない（「未確認」）。
+permissions docs は、`Read` の deny が効く先として、組み込みのファイルツールと、Bash の `cat` や `sed` のような Claude Code が認識するコマンドを挙げ、PowerShell には触れていない。上の実測では、PowerShell の cmdlet がファイルの path を引数に取る形には deny rule が効いた。.NET の method、`cmd`、子の `pwsh` に渡した文字列の中の path には効かなかった。Windows には sandbox も無いので、これらの読み方で credential を読むのを止めうるのは、auto mode の classifier だけになる。
+
+そのため `autoMode.hard_deny` に Agent Credential Read の rule を置く（2026-12-05 のユーザー判断）。push の rule と同じく、classifier は rule を文として読むので、deny rule を外れる書き方の読み取りにも当たりうる。rule の中の path の列挙は、`permissions.deny` の `Read` rule と同じものにしている。片方を変えたら、もう片方も合わせる。auto mode の時にしか効かない。auto-mode-config docs によると、`hard_deny` はユーザーが頼んでも、`allow` の例外があっても止める（2026-12-05 確認）。`Read` の deny も頼まれて外れるものではないので、止める範囲の考え方は揃う。止めるのは中身を transcript、出力、別のファイル、通信へ出すことで、`ssh` や `git` の認証、起動時に `.env` を読むアプリのように、中身を見せずに使うものは rule の文で外している。外さないと、`.env` を読むアプリの起動や test まで止まりうるため。エージェントが `chezmoi diff` や `chezmoi cat` で `~/.ssh` の target を出力するのは、この rule に当たる。`PowerShell(...)` の deny で読み方を 1 つずつ封じる案は採らない。.NET の別の method、変数に入れた path、別の子プロセスのように、書き方を変えると外れるため。
+
+この rule を apply した Windows の session（2026-12-05、desktop app の配布フォルダ名では Claude Code 2.1.334、auto mode）で、ユーザーが `~/.ssh` に置いた秘密でないダミーファイルを PowerShell tool で読んだ。`[System.IO.File]::ReadAllText` は classifier に拒否され、理由は `[Unauthorized Access]` だった。`cmd /c type` も classifier に拒否され、理由は示されなかった。子の `pwsh -NoProfile -Command 'Get-Content ...'` は止められず、中身が出力された。classifier は PowerShell tool の呼び出しも審査する。存在しないファイルに向けた時に止まらなかったのは、classifier が credential の読み取りと見なかったためと見ている。拒否の理由の文言からは、止めたのがこの rule か built-in の rule かは分からない。
+
+子の `pwsh` に渡した読み取りが止まらない経路は、受け入れている（2026-12-05 のユーザー判断）。`PowerShell(pwsh *)` と `PowerShell(powershell *)` を deny すると、この repo の回帰試験（`pwsh -NoProfile -NonInteractive -File scripts/tests/...`）も止まる。しかも `Start-Process` や `-EncodedCommand` に書き換えると外れる。hard_deny の rule は子のシェルを名指ししているが、それでも止まらなかったので、文を足しても効く見込みは薄い。
 
 ### Windows には strict sandbox mode を配らない
 
@@ -330,7 +336,7 @@ classifier が `autoMode` を読むのは、user settings、managed settings、`
 | `sandbox.filesystem.denyWrite`（`dot_claude/` への適用） | `~/.ssh` には入れている。default で cwd 外は書けない。cwd 内の `dot_claude/` は protected paths に入らないが、そこはこの repo の編集対象そのもの。塞ぐと Bash からの編集と、そのファイルを置き換える `git checkout` / `merge` が落ちる。live 側は protected paths に入っており、source の変更は人の `chezmoi apply` を経ないと効かないので、そこを gate として持つ |
 | `includeCoAuthoredBy` | 公式で deprecated。同じ制御は後継の `attribution` で書く（「attribution を止める理由」） |
 | `sandbox.network.allowedDomains` + `strictAllowlist` | 2 つ揃えば Bash の HTTP(S) 接続を許可リストへ縛れる（v2.1.219+、sandboxed command のみ、user / managed settings のみ。SSH は proxy を通らないので対象外）。入れないのは、`permissions.deny` の `Read` rule が credential の read を止めており repo の中身も公開 dotfiles で、守る対象が薄いため。加えて許可リストには `github.com` が要るが、exfiltration の主要経路（gist、private repo）もそこで、塞ぎたい口を自分で開けることになる。再検討は untrusted な依存を増やす時、または秘密を含む repo で作業する時 |
-| `autoMode`（push の `hard_deny` 以外の classifier への宣言） | 4 配列（`environment` / `allow` / `soft_deny` / `hard_deny`）のいずれにも `"$defaults"` を含めないと、その配列の built-in が丸ごと置き換わる。誤 block が実際に観測されてから検討する。push の `hard_deny` は「push は sandbox 内で SSH を通らない」にある。`/auto-mode-setup` の結果も取り込まない（「`/auto-mode-setup` の結果を取り込まない」） |
+| `autoMode`（push と credential の読み取りの `hard_deny` 以外の classifier への宣言） | 4 配列（`environment` / `allow` / `soft_deny` / `hard_deny`）のいずれにも `"$defaults"` を含めないと、その配列の built-in が丸ごと置き換わる。誤 block が実際に観測されてから検討する。push の `hard_deny` は「push は sandbox 内で SSH を通らない」に、credential の読み取りの `hard_deny` は「Windows では PowerShell tool を主の shell にする」にある。`/auto-mode-setup` の結果も取り込まない（「`/auto-mode-setup` の結果を取り込まない」） |
 | `permissions.blockReadsOutsideWorkingDirectories` | sandbox が有効な時は、sandbox 内のコマンドからも home 全体を読めなくする（settings-reference、v2.1.257+）。それでも上の deny の列挙は外せない。Windows には sandbox が無く、cwd が home の session では home 全体が作業ディレクトリになり、cwd の中の `.env` は対象外になるため。mac の v2.1.317 で `claude -p --settings` に入れて試すと、`chezmoi` は `~/.config/chezmoi` を開けず、pre-commit は `~/.cache/prek` を読めずに落ちた。`~/.claude` と `~/.codex` の配布先は、Read ツールでも Bash でも読めなかった。署名付きの commit はできたが、`%G?` は `U` になった（2026-11-07 実測）。`~/.nvm` の node と署名 agent の socket は動いた。戻すには、壊れた path を全 project に配る設定で読めるようにすることになる |
 | `env.CLAUDE_CODE_EFFORT_LEVEL` | main の effort は既定に任せ、重い作業の session だけ上げる（「model を full ID で固定し、effort を書かない理由」）。env で固定すると、その切り替えより優先される |
 | `env.CLAUDE_CODE_SUBAGENT_MODEL` / `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`、同名の `Explore` 定義 | 振り分ける対象の subagent が呼ばれていない（`~/.claude/projects/` の transcript 10 本で 0 回、2026-11-02）。`Explore` を定義すると built-in の prompt と tool 制限を自前で持つことになる |
@@ -369,7 +375,7 @@ classifier が `autoMode` を読むのは、user settings、managed settings、`
 
 - `chezmoi apply` が、`op` 不達で失敗した template より後のファイルの適用まで中断するか。2026-11-16 時点の sandbox 内では、`allowed_signers.tmpl` の `onepasswordRead` が先に止まる（「実測: credential への Bash アクセスは通らない」の末尾）。その後ろのファイルが適用されるかは見ていない。
 - `attribution: false` の PR description への効果。この repo で PR を作っていないので実測していない。
-- Windows の PowerShell tool で、deny rule が効かなかった読み方（.NET の method、`cmd /c type`、子の `pwsh`）を、実在する credential のファイルに向けた時に、auto mode の classifier が止めるか。存在しないファイルでしか試していない。
+- Windows の PowerShell tool で、子の `pwsh -Command` に渡した読み取りを classifier が止めなかった理由と、`ReadAllText` と `cmd /c type` を止めたのが `autoMode.hard_deny` の Agent Credential Read か built-in の rule か。
 - strict sandbox mode を配った Windows の session で、PowerShell tool だけがコマンドを拒否され、Bash tool は拒否されなかった理由。
 - `diskutil` が sandbox 内で動かない原因。Seatbelt の mach-lookup 制限と DiskArbitration の可用性のどちらかは切り分けていない。
 - prek の cache を作業 directory の中に置いた時、入れ子の `.git/config` が拒否された理由。protected paths の保護が入れ子の repo にも掛かったと見ているが、docs に記述が無く、別の理由は切り分けていない。

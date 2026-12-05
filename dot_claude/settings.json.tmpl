@@ -35,7 +35,8 @@
   "autoMode": {
     "hard_deny": [
       "$defaults",
-      "Agent Git Push: Running `git push` in any form, to any remote or branch, including `--dry-run`, `git -C <dir> push`, `git -c <key>=<value> push`, git aliases, and scripts or other programs that push. The user pushes from their own terminal. On native Windows no sandbox stops an agent push, and the stored Git Credential Manager credential is handed over without a prompt."
+      "Agent Git Push: Running `git push` in any form, to any remote or branch, including `--dry-run`, `git -C <dir> push`, `git -c <key>=<value> push`, git aliases, and scripts or other programs that push. The user pushes from their own terminal. On native Windows no sandbox stops an agent push, and the stored Git Credential Manager credential is handed over without a prompt.",
+      "Agent Credential Read: Bringing the contents of credential files into the transcript, a command's output, another file, or a network request, in any form, including reading, printing, copying, or encoding them with .NET methods such as `[System.IO.File]::ReadAllText`, `cmd /c type`, child shells such as `pwsh -Command` or `bash -c`, interpreters, and scripts. Credential files are the paths in the `Read` deny rules: `~/.ssh/`, `~/.aws/`, `~/.gnupg/`, `~/.kube/`, `~/.docker/config.json`, `~/.netrc`, `~/.npmrc`, `~/.pypirc`, `~/.codex/auth.json`, `~/.claude/.credentials.json`, `.env` and `.env.*` files, and `secrets/` directories. The deny rules cover only the built-in file tools and commands Claude Code recognizes, and on native Windows no sandbox backs them. Programs that use these files for their own purpose without showing the contents, such as `ssh` or `git` authenticating, or an app loading `.env` at startup, are not covered by this rule."
     ]
   },
   "sandbox": {
