@@ -99,7 +99,7 @@ type を 1 つに保つために、変更とその理由を書いた doc を別 
 
 Windows でも同じ手順で動く。OS で分岐する設定は持たない。
 
-- Windows の Claude Code は、shell の tool が Bash（Git Bash）だけになっている（[claude-code-settings-design.md](./claude-code-settings-design.md) の「Windows の PowerShell tool は無効のまま使う」）。Claude 側の skill は PowerShell 版を使わない。Git Bash から sh 版が動くため（次の項目）。PowerShell 版は Codex のために置いている。
+- Windows の Claude Code は、PowerShell tool を主の shell にし、Bash tool（Git Bash）も残している（[claude-code-settings-design.md](./claude-code-settings-design.md) の「Windows では PowerShell tool を主の shell にする」）。Claude 側の skill は PowerShell 版を使わない。Git Bash から sh 版が動くため（次の項目）。PowerShell 版は Codex のために置いている。PowerShell tool から sh 版を呼んだ時に動くかは、確かめていない。
 - Windows の desktop app では、本文の `${CLAUDE_SKILL_DIR}` は `C:/Users/<user>/.claude/skills/git-commit` のような、ドライブ文字付きの `/` 区切りの path に置き換わった。本文の冒頭に付く base directory の行だけは `\` 区切りだった（2026-11-11、apply 後の新しい session で実測）。その session で、置き換わった path を `sh` で呼ぶと、exit は stage なしで 0、home を含むファイルで 1、存在しない script で 127 だった。`\` 区切りの絶対パスでも `sh` が script を実行できることは、別に確かめた（2026-11-11）。
 - mac の desktop app では、本文の `${CLAUDE_SKILL_DIR}` は `/Users/<user>/.claude/skills/git-commit` の絶対パスに置き換わり、base directory の行と同じ形だった。skill の引数に書いた `${CLAUDE_SKILL_DIR}` も同じ path に置き換わった（2026-11-15、apply 後の session で実測）。置き換わった path を sandbox の中の `sh` で呼ぶと、使い捨ての repo で、exit は stage なしで 0、home を含むファイルで 1（種類は `home` と `user`）、存在しない script で 127 だった。
 - script が見つからない時は、`sh` 自身のエラーが home の絶対パスを含む。報告に写す時はプレースホルダへ置き換える。

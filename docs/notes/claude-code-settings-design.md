@@ -191,7 +191,7 @@ auto mode の built-in も push を止めない。`allow` の Git Push Destinati
 
 そのため、push を 2 つの層で止める（2026-11-09 のユーザー判断）。どちらも全作業機に配る。mac では sandbox も SSH の push を止めるので、層が重なるだけになる。
 
-- `permissions.deny` の `Bash(git push *)`。auto-mode-config docs によると、deny rule は classifier より前に評価される。permissions docs によると、`&&` や `;` で繋いだ subcommand、`$(...)` の中、`timeout` などの wrapper と、先頭の環境変数の代入の後ろにも当たる。末尾の `*` の前に空白を置いているので、引数の無い `git push` にも当たる。`git -C <dir> push` や `git -c <key>=<value> push` のように形を変えると外れる。
+- `permissions.deny` の `Bash(git push *)` と `PowerShell(git push *)`。後者は Windows の PowerShell tool からの push に当たる（「Windows では PowerShell tool を主の shell にする」）。以下は `Bash(...)` の rule の照合の話。auto-mode-config docs によると、deny rule は classifier より前に評価される。permissions docs によると、`&&` や `;` で繋いだ subcommand、`$(...)` の中、`timeout` などの wrapper と、先頭の環境変数の代入の後ろにも当たる。末尾の `*` の前に空白を置いているので、引数の無い `git push` にも当たる。`git -C <dir> push` や `git -c <key>=<value> push` のように形を変えると外れる。
 - `autoMode.hard_deny` に足した Agent Git Push の rule。classifier は rule を文として読むので、上の deny を外れる形の push も止められる。`"$defaults"` を入れているので、built-in の `hard_deny` は残る。auto mode の時にしか効かない。`soft_deny` に置かないのは、公式の docs によると `allow` の rule が `soft_deny` の例外として上書きし、Git Push Destination がこれに当たりうるため。`hard_deny` は `allow` にもユーザーの意図にも上書きされないので、ユーザーが頼んでも、エージェントは push しない。これは `CLAUDE.md` の「push はユーザーが手元の terminal で行う」と揃う。classifier は `autoMode` を project settings からは読まないので、置き場は `dot_claude/settings.json` になる（「`/auto-mode-setup` の結果を取り込まない」）。
 
 この 2 つの層を apply した後に新しく開いた Windows の session（Claude Code 2.1.317、Git for Windows 2.56.0.windows.4、auto mode）で、エージェントの Bash から `--dry-run` を試した（2026-11-09）。
@@ -225,7 +225,7 @@ Bash tool のコマンドは、既定ではユーザーのログインシェル�
 
 ## Windows では sandbox の防御が効かない
 
-公式の sandboxing docs によると、native Windows では Claude Code の Bash と PowerShell のコマンドが sandbox の外で動く。`denyWrite`、`allowUnixSockets` と、`Read` deny の sandbox への合流は sandbox の層なので、Windows では効かない。`permissions.deny` の `Read(~/.ssh/**)` は sandbox の層ではない。Windows の session でも、Read ツール、Glob、Grep と、Bash の `ls ~/.ssh` は `~/.ssh` で拒否された。Read ツールは、`\` 区切りの path と `/` 区切りの path のどちらでも拒否された（2026-11-07 実測、Claude Code 2.1.317、auto mode。存在しないファイルと、何にも一致しない pattern で試した）。ただし公式によると、この rule が Bash に効くのは `cat` や `sed` のように Claude Code が認識するコマンドだけで、自分でファイルを開く Python などのスクリプトには効かない。PowerShell tool は無効のまま使う（下の「Windows の PowerShell tool は無効のまま使う」）。`chmod 700` や `ssh-keygen` が付ける `0600` も、Git for Windows の mount が `noacl` なので ACL に反映されない。他のローカルアカウントから鍵を守っているのは、`%USERPROFILE%` から継承した ACL だけになる。
+公式の sandboxing docs によると、native Windows では Claude Code の Bash と PowerShell のコマンドが sandbox の外で動く。`denyWrite`、`allowUnixSockets` と、`Read` deny の sandbox への合流は sandbox の層なので、Windows では効かない。`permissions.deny` の `Read(~/.ssh/**)` は sandbox の層ではない。Windows の session でも、Read ツール、Glob、Grep と、Bash の `ls ~/.ssh` は `~/.ssh` で拒否された。Read ツールは、`\` 区切りの path と `/` 区切りの path のどちらでも拒否された（2026-11-07 実測、Claude Code 2.1.317、auto mode。存在しないファイルと、何にも一致しない pattern で試した）。ただし公式によると、この rule が Bash に効くのは `cat` や `sed` のように Claude Code が認識するコマンドだけで、自分でファイルを開く Python などのスクリプトには効かない。PowerShell tool に効くかは、下の「Windows では PowerShell tool を主の shell にする」にある。`chmod 700` や `ssh-keygen` が付ける `0600` も、Git for Windows の mount が `noacl` なので ACL に反映されない。他のローカルアカウントから鍵を守っているのは、`%USERPROFILE%` から継承した ACL だけになる。
 
 大文字で書いた `~/.SSH/...` も、`Read(~/.ssh/**)` の rule を外れない。2026-11-09 の Windows の session（desktop app、Claude Code 2.1.317、auto mode）で、存在しない `~/.SSH/claude-probe-missing` を Read ツールで読むと、`\` 区切りと `/` 区切りのどちらも permission の設定で拒否された。Bash の `ls ~/.SSH/claude-probe-missing` も拒否された。
 
@@ -233,15 +233,13 @@ protected paths も sandbox の層なので、Windows では効かない。同�
 
 この結果、Windows ではエージェント用の署名鍵を持ち出せた。受け入れていた理由は [agent-commit-signing-design.md](./agent-commit-signing-design.md) の「Windows では鍵を持ち出せる」にある。鍵は 2026-11-16 に廃止した。
 
-### Windows の PowerShell tool は無効のまま使う
+### Windows では PowerShell tool を主の shell にする
 
-Windows の session では PowerShell tool が無効になっている。公式の tools reference によると、Git Bash がある Windows では、`Bash(...)` の deny rule が 1 つでもあると PowerShell tool が警告なしで無効になる。`Bash` rule は PowerShell tool を制限しないので、deny したコマンドを PowerShell で実行させないための挙動になる。`dot_claude/settings.json` の `Bash(git push *)` がこれに当たる。2026-11-07 の Windows の session（desktop app、Claude Code 2.1.317）では、使える shell のツールが Bash だけで、`CLAUDE_CODE_USE_POWERSHELL_TOOL` は未設定だった。原因を deny rule に絞る A/B は取っていない。
+Windows では、エージェントのコマンドを主に PowerShell tool で動かす（2026-12-05 のユーザー判断）。公式の tools reference によると、PowerShell tool が有効な時、Claude は PowerShell を primary shell として扱う。Git Bash がある時は、Bash tool も POSIX の script 用に残る（2026-12-05 確認）。
 
-無効のままにするのは、エージェントのコマンドを Bash に寄せた方が、ここまでの仕組みが効くため。
+有効にするために、`permissions.deny` に `PowerShell(git push *)` を置いている。tools reference によると、Git Bash がある Windows では、`Bash(...)` の deny rule が 1 つでもあると、PowerShell tool が警告なしで無効になる。`Bash` の rule は PowerShell tool を制限しないので、deny したコマンドを PowerShell で実行させないための挙動になる。`Bash(...)` の deny だけがあった 2026-11-07 の Windows の session（desktop app、Claude Code 2.1.317）では、使える shell のツールは Bash だけだった。戻す方法は 2 つあり、`CLAUDE_CODE_USE_POWERSHELL_TOOL=1` を設定するか、範囲を絞った `PowerShell(...)` の rule を settings に足す。後者を選んだのは、PowerShell からの push も rule で止められるため。PowerShell の rule は alias を正規化し、大文字と小文字を区別しない（permissions docs）。mac で PowerShell tool を使うには、`CLAUDE_CODE_USE_POWERSHELL_TOOL=1` と `pwsh` が要る（env-vars docs）。そのため、この rule は mac の shell のツールを変えないと見ている。
 
-- `Read(~/.ssh/**)` の deny は、Windows の Bash の `ls` にも効く（「Windows では sandbox の防御が効かない」の冒頭の段落）。PowerShell の `Get-Content` などに `Read` deny rule が効くとは、公式の permissions docs に書かれていない。
-
-PowerShell tool を有効にする方法は 2 つある。`CLAUDE_CODE_USE_POWERSHELL_TOOL=1` を設定するか、`PowerShell(...)` の deny rule を足す。どちらでも上の 2 点を失う。
+受け入れたリスクは、credential の `Read` deny が PowerShell の読み取りに効くか分からないこと。permissions docs は、`Read` の deny が効く先として、組み込みのファイルツールと、Bash の `cat` や `sed` のような Claude Code が認識するコマンドを挙げる。PowerShell の `Get-Content` などには触れていない。Windows には sandbox も無いので、この経路を止めるのは auto mode の classifier だけになりうる。
 
 ## `op` CLI は sandbox 内から使えない
 
@@ -316,7 +314,6 @@ classifier が `autoMode` を読むのは、user settings、managed settings、`
 | `includeCoAuthoredBy` | 公式で deprecated。同じ制御は後継の `attribution` で書く（「attribution を止める理由」） |
 | `sandbox.network.allowedDomains` + `strictAllowlist` | 2 つ揃えば Bash の HTTP(S) 接続を許可リストへ縛れる（v2.1.219+、sandboxed command のみ、user / managed settings のみ。SSH は proxy を通らないので対象外）。入れないのは、`permissions.deny` の `Read` rule が credential の read を止めており repo の中身も公開 dotfiles で、守る対象が薄いため。加えて許可リストには `github.com` が要るが、exfiltration の主要経路（gist、private repo）もそこで、塞ぎたい口を自分で開けることになる。再検討は untrusted な依存を増やす時、または秘密を含む repo で作業する時 |
 | `autoMode`（push の `hard_deny` 以外の classifier への宣言） | 4 配列（`environment` / `allow` / `soft_deny` / `hard_deny`）のいずれにも `"$defaults"` を含めないと、その配列の built-in が丸ごと置き換わる。誤 block が実際に観測されてから検討する。push の `hard_deny` は「push は sandbox 内で SSH を通らない」にある。`/auto-mode-setup` の結果も取り込まない（「`/auto-mode-setup` の結果を取り込まない」） |
-| PowerShell 版 deny | Windows では sandbox が動かず（公式: native Windows 非対応）、`denyRead` も効かない。PowerShell は prefix match を容易に外せるため speed bump にしかならない。Claude Code は native Windows で動かし、sandbox の層が無いことを受け入れている（「Windows では sandbox の防御が効かない」）。足すと、Windows で無効になっている PowerShell tool が有効になる（「Windows の PowerShell tool は無効のまま使う」） |
 | `permissions.blockReadsOutsideWorkingDirectories` | sandbox が有効な時は、sandbox 内のコマンドからも home 全体を読めなくする（settings-reference、v2.1.257+）。それでも上の deny の列挙は外せない。Windows には sandbox が無く、cwd が home の session では home 全体が作業ディレクトリになり、cwd の中の `.env` は対象外になるため。mac の v2.1.317 で `claude -p --settings` に入れて試すと、`chezmoi` は `~/.config/chezmoi` を開けず、pre-commit は `~/.cache/prek` を読めずに落ちた。`~/.claude` と `~/.codex` の配布先は、Read ツールでも Bash でも読めなかった。署名付きの commit はできたが、`%G?` は `U` になった（2026-11-07 実測）。`~/.nvm` の node と署名 agent の socket は動いた。戻すには、壊れた path を全 project に配る設定で読めるようにすることになる |
 | `env.CLAUDE_CODE_EFFORT_LEVEL` | main の effort は既定に任せ、重い作業の session だけ上げる（「model を full ID で固定し、effort を書かない理由」）。env で固定すると、その切り替えより優先される |
 | `env.CLAUDE_CODE_SUBAGENT_MODEL` / `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`、同名の `Explore` 定義 | 振り分ける対象の subagent が呼ばれていない（`~/.claude/projects/` の transcript 10 本で 0 回、2026-11-02）。`Explore` を定義すると built-in の prompt と tool 制限を自前で持つことになる |
@@ -333,7 +330,7 @@ classifier が `autoMode` を読むのは、user settings、managed settings、`
 | `disableBypassPermissionsMode` | 値は文字列 `"disable"`。防ぐのは `bypassPermissions` だけ |
 | `Read(//**/.env)` | filesystem-wide の `.env` に match する |
 | `Bash(git push *)` の `*` | 任意位置で使え、末尾 `*` の前に空白があると word boundary を要求する（`Bash(ls *)` は `ls -la` に match、`lsof` には match しない） |
-| `PowerShell(...)` | `Bash(...)` とは別 namespace。Windows の PowerShell 経路は `Bash(...)` deny では覆えない |
+| `PowerShell(...)` | `Bash(...)` とは別 namespace。Windows の PowerShell 経路は `Bash(...)` deny では覆えない。Git Bash がある Windows で `Bash(...)` deny に無効にされた PowerShell tool を、範囲を絞った `PowerShell(...)` の rule が有効に戻す（tools reference、2026-12-05 確認） |
 | `WebFetch(domain:...)` | hostname に case-insensitive match。`domain:` 形は sandbox の allowed domain list へも合流する |
 | `model` | alias（`opus` 等）と full model name の両方を受け付ける |
 | `effortLevel` | `low` / `medium` / `high` / `xhigh` / `max` / `auto`。最上位の `effortLevel` は、Opus 5.5 とそれ以降に出た model に効かない。`/effort` と `/model` picker は level を model ごとに `modelSettings` へ保存する |
@@ -355,5 +352,7 @@ classifier が `autoMode` を読むのは、user settings、managed settings、`
 
 - `chezmoi apply` が、`op` 不達で失敗した template より後のファイルの適用まで中断するか。2026-11-16 時点の sandbox 内では、`allowed_signers.tmpl` の `onepasswordRead` が先に止まる（「実測: credential への Bash アクセスは通らない」の末尾）。その後ろのファイルが適用されるかは見ていない。
 - `attribution: false` の PR description への効果。この repo で PR を作っていないので実測していない。
+- Windows の PowerShell tool の読み取り（`Get-Content` など）に、`Read(~/.ssh/**)` などの deny rule が効くか。効かない時に、auto mode の classifier が止めるか。
+- `PowerShell(git push *)` を足した後の Windows の session で、PowerShell tool が有効になり、PowerShell の `git push` が実行前に拒否されるか。
 - `diskutil` が sandbox 内で動かない原因。Seatbelt の mach-lookup 制限と DiskArbitration の可用性のどちらかは切り分けていない。
 - prek の cache を作業 directory の中に置いた時、入れ子の `.git/config` が拒否された理由。protected paths の保護が入れ子の repo にも掛かったと見ているが、docs に記述が無く、別の理由は切り分けていない。

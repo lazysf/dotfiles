@@ -28,7 +28,8 @@
       "Read(~/.pypirc)",
       "Read(~/.codex/auth.json)",
       "Read(~/.claude/.credentials.json)",
-      "Bash(git push *)"
+      "Bash(git push *)",
+      "PowerShell(git push *)"
     ]
   },
   "autoMode": {
