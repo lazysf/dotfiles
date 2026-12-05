@@ -9,6 +9,8 @@ description: "Git の変更を commit する時に使う。「commit して」�
 
 指示された段までしか進まない。「stage して」なら手順 5 で止める。「進めて」のような作業を続ける言葉や、このスキルが読み込まれたことは、commit の指示に数えない。
 
+手順のコマンドは Bash tool で打つ。手順 6 の `sh` と、手順 7 の heredoc は、PowerShell tool では動かない。Windows の PowerShell tool の `PATH` には `sh` が無い。
+
 1. `git status -sb`、`git diff`、`git diff --staged` で変更の全体を読む。`git status` に `-uall` は付けない。commit まで進む時は、名義を `git var GIT_AUTHOR_IDENT` と `git var GIT_COMMITTER_IDENT` で見る。
 2. 「止まる条件」に当たらないか確かめる。
 3. 「変更の単位」に従って commit の範囲を決める。複数の commit に分かれるなら、手順 4 の後で、1 つずつ手順 5〜8 を回す。

@@ -1,6 +1,6 @@
 # git-commit skill の設計
 
-- Date: 2026-11-28
+- Date: 2026-12-05
 - 出典: [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) の `skills/caveman-commit/SKILL.md` / [Best practices for skill creators](https://agentskills.io/skill-creation/best-practices) / [Extend Claude with skills](https://code.claude.com/docs/en/skills)（2026-11-08 と 2026-11-10 確認。`${CLAUDE_SKILL_DIR}` を含む） / [Using scripts](https://agentskills.io/skill-creation/using-scripts)（2026-11-10 確認） / [Optimizing skill descriptions](https://agentskills.io/skill-creation/optimizing-descriptions) / この repo の commit 履歴の実測 / 使い捨て repo での prek の実測 / Claude Code の session の記録 / 使い捨て repo での skill の版の比較
 
 `git-commit` skill が今の形になっている理由を残す。skill 本体を読んでも分からない前提と実測に絞る。
@@ -99,7 +99,7 @@ type を 1 つに保つために、変更とその理由を書いた doc を別 
 
 Windows でも同じ手順で動く。OS で分岐する設定は持たない。
 
-- Windows の Claude Code は、PowerShell tool を主の shell にし、Bash tool（Git Bash）も残している（[claude-code-settings-design.md](./claude-code-settings-design.md) の「Windows では PowerShell tool を主の shell にする」）。Claude 側の skill は PowerShell 版を使わない。Git Bash から sh 版が動くため（次の項目）。PowerShell 版は Codex のために置いている。PowerShell tool から sh 版を呼んだ時に動くかは、確かめていない。
+- Windows の Claude Code は、PowerShell tool を主の shell にし、Bash tool（Git Bash）も残している（[claude-code-settings-design.md](./claude-code-settings-design.md) の「Windows では PowerShell tool を主の shell にする」）。Claude 側の skill は PowerShell 版を使わない。Git Bash から sh 版が動くため（次の項目）。PowerShell 版は Codex のために置いている。skill の手順のコマンドは、Bash tool で打たせる。PowerShell tool では手順 6 と 7 が動かないため。PowerShell tool の `PATH` には `sh` が無く、skill の書いたとおりの `sh "<path>/check-identifiers.sh"` は、コマンドが見つからないというエラーで終わる（`$?` は `False`、`$LASTEXITCODE` は空）。exit 0 にはならないので、検査を飛ばして commit に進むことはない。手順 7 の `<<'EOF'` の heredoc は、PowerShell では「リダイレクト演算子の後にファイル指定がありません」のエラーになる。tool の指定を frontmatter でなく本文に書くのは、skills docs の `shell` frontmatter が `` !`command` `` の注入にだけ効き、model が打つコマンドには触れていないため（[Extend Claude with skills](https://code.claude.com/docs/en/skills)、2026-12-05 確認、WebFetch の要約）。同じ使い捨ての repo で、stage した後に Bash tool から同じコマンドを打つと exit 0 になり、そのあと PowerShell tool の `git commit` で署名付きの commit ができた（2026-12-05、desktop app の配布フォルダ名では Claude Code 2.1.334、auto mode）。
 - Windows の desktop app では、本文の `${CLAUDE_SKILL_DIR}` は `C:/Users/<user>/.claude/skills/git-commit` のような、ドライブ文字付きの `/` 区切りの path に置き換わった。本文の冒頭に付く base directory の行だけは `\` 区切りだった（2026-11-11、apply 後の新しい session で実測）。その session で、置き換わった path を `sh` で呼ぶと、exit は stage なしで 0、home を含むファイルで 1、存在しない script で 127 だった。`\` 区切りの絶対パスでも `sh` が script を実行できることは、別に確かめた（2026-11-11）。
 - mac の desktop app では、本文の `${CLAUDE_SKILL_DIR}` は `/Users/<user>/.claude/skills/git-commit` の絶対パスに置き換わり、base directory の行と同じ形だった。skill の引数に書いた `${CLAUDE_SKILL_DIR}` も同じ path に置き換わった（2026-11-15、apply 後の session で実測）。置き換わった path を sandbox の中の `sh` で呼ぶと、使い捨ての repo で、exit は stage なしで 0、home を含むファイルで 1（種類は `home` と `user`）、存在しない script で 127 だった。
 - script が見つからない時は、`sh` 自身のエラーが home の絶対パスを含む。報告に写す時はプレースホルダへ置き換える。
