@@ -11,7 +11,7 @@
 
 - グローバルルールの名前: Antigravity は `GEMINI.md` と `AGENTS.md` の両方を読む。公式 docs と同梱ガイドの先頭・優先ファイル名が `GEMINI.md` のため、既定に合わせて `GEMINI.md` を使う。
 - 既定プロンプトとの重複の削除: Antigravity のシステムプロンプトは、権限・sandbox 境界の迂回禁止と、必要な単一コマンドだけを分離して `BypassSandbox: true` で申請する規律を既定で持つ。関連スキルを自動で読む指示も既定にある。そのため `GEMINI.md` と `skills/git-commit` からは、これらと重なる行を外している（[harness-design-principles.md](./harness-design-principles.md) の「削る基準」）。
-- 返答の文体と日本語の維持: Antigravity には Claude Code の `outputStyle` に当たる設定キーが無い。`PostToolUse` も空オブジェクト `{}` のみを期待するため、`additionalContext` による日本語リマインドを載せられない。そのため `Concise` の要点と、非日本語ソース読取後も日本語を保つ規定を `GEMINI.md` の「返答」に置いている。
+- 返答の文体と日本語の維持: Antigravity には Claude Code の `outputStyle` に当たる設定キーが無い。`PostToolUse` も空オブジェクト `{}` のみを期待するため、`additionalContext` で指示を差し込めない。そのため `Concise` の要点と、非日本語ソース読取後も日本語を保つ規定を `GEMINI.md` の「返答」に置いている。
 - 独立した review: 自作の reviewer agent は置かない。`skills/lapidary` は既定で subagent を起動せず、条件に当たる変更でだけ別コンテキスト（`self` subagent）によるレビューを提案する。
 - スクリプトの OS 分岐: `skills/git-commit/scripts/` には macOS 用の `.sh` と Windows 用の `.ps1`・`.cs` のテンプレートを置く。不要な OS 側のファイルは `.chezmoiignore` で配布対象から外している。
 - `dot_claude/mods/usage-band/` は Claude Code 専用の React mod のため移植しない。

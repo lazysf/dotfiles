@@ -1,7 +1,7 @@
 # Claude Code Settings の設計
 
-- Date: 2026-11-18
-- 出典: [Claude Code settings](https://code.claude.com/docs/en/settings) / [Output styles](https://code.claude.com/docs/en/output-styles) / [Settings reference](https://code.claude.com/docs/en/settings-reference) / [Model configuration](https://code.claude.com/docs/en/model-config)（2026-11-02 確認） / [Configure permissions](https://code.claude.com/docs/en/permissions) / [Choose a permission mode](https://code.claude.com/docs/en/permission-modes) / [Configure the sandboxed Bash tool](https://code.claude.com/docs/en/sandboxing) / [JSON schema](https://www.schemastore.org/claude-code-settings.json) / 実機 `claude auto-mode defaults`（v2.1.259） / 実機 `claude --settings <file> -p ...` と `claude --settings <file> --remote-control` で空 commit を作らせた `attribution` の A/B（v2.1.247） / Settings reference の `attribution` 節（2026-11-05 確認）と、desktop app で `attribution: false` を apply した後に空 commit を作らせた実測（2026-11-05） / [Get started with Claude Code on the web](https://code.claude.com/docs/en/web-quickstart) の実行経路比較表 / 実機 `man diskutil` と disk 系 command の実在確認（2026-09-02） / 実機 sandbox 内での破壊系 command 13 本の到達性と追加した deny の発火の実測、`man hdiutil` / `man nvram` / `man bless` / `man csrutil`（2026-09-04） / 実機 sandbox 内での `op` 到達性の実測（2026-09-04）と chezmoi の template 展開の実測（2026-10-22） / sandboxing docs の protected paths 節（2026-09-04 確認） / [Codex authentication](https://learn.chatgpt.com/docs/auth)（2026-10-16 確認） / [Mods reference](https://code.claude.com/docs/en/plugins/mods/reference) と [Environment variables](https://code.claude.com/docs/en/env-vars)（2026-10-16 確認） / sandboxing docs の native Windows の記述、permissions docs の `Read` deny rule の適用範囲（2026-11-07 確認） / [Tools reference](https://code.claude.com/docs/en/tools-reference) の PowerShell tool 節、hooks docs の「Persisted variables in PowerShell commands」、permissions docs の「What `Read` and `Edit` rules cover」（2026-11-07 確認） / Windows の session での shell のツールと `Read` deny の実測（2026-11-07、Claude Code 2.1.317） / Windows と mac の実機 `claude auto-mode defaults`（v2.1.317）と、disk 系 command の解決と権限の実測（2026-11-07） / mac の session での絶対パスの `diskutil` の拒否の実測（2026-11-07、v2.1.317） / [Environment variables](https://code.claude.com/docs/en/env-vars) の `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`（2026-11-07 確認） / [Windows Security Servicing Criteria](https://www.microsoft.com/en-us/msrc/windows-security-servicing-criteria) と [User Account Control settings and configuration](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration)（2026-11-07 確認） / mac の sandbox 内での Keychain の github.com の credential と gh の token の取り出しと、auto mode の session での host を申告しない HTTPS の接続の実測（2026-11-07） / cwd が home の mac の session での `~/.claude/settings.json` への書き込みの実測、mac の session での Read ツールの `~/.ssh` の拒否の実測（2026-11-07） / CLI 2.1.311 で bypass mode を指定した起動の実測、desktop app の「バイパス権限モードを許可」の確認（2026-11-07） / [Configure auto mode](https://code.claude.com/docs/en/auto-mode-config)（2026-11-08 確認） / Windows の session での `~/.SSH` の拒否と、`~/.claude/settings.json` と hook への Bash の上書き、`git push --dry-run` の実測（2026-11-09、Claude Code 2.1.317） / permissions docs の Bash rule の照合（compound commands、wrappers、wildcard）と、auto-mode-config docs の Common boundaries と rule の優先順位（2026-11-09 確認） / `--settings dot_claude/settings.json auto-mode config` で `hard_deny` が 2 件になることの確認（2026-11-09、v2.1.317） / desktop app で実行した `/auto-mode-setup` の書き込みと、v2.1.317 の `claude auto-mode defaults` の比較（2026-11-08） / winget で入れた CLI（v2.1.318）の初回起動でテーマを選んだ前後の、live と source の `chezmoi diff`（2026-11-12） / [Create plugins](https://code.claude.com/docs/en/plugins) と plugins docs の install / loading の節（2026-11-12 確認） / Windows の `chezmoi execute-template` の結果と、条件を外した展開結果の JSON の読み込み（2026-11-12） / Windows の apply 後の `~/.claude/settings.json` の読み込みと `chezmoi diff`（2026-11-16） / [Plugin loading reference](https://code.claude.com/docs/en/plugins/loading) と [Install and manage plugins](https://code.claude.com/docs/en/discover-plugins)（2026-11-28 確認） / [Hooks reference](https://code.claude.com/docs/en/hooks) の `additionalContext`、matcher、`if`、shell、model-config と env-vars と settings-reference の thinking と `language` の記述（2026-11-28 確認、一部は WebFetch の要約） / hook の command の bash と Windows PowerShell 5.1 での出力の実測（2026-11-28）
+- Date: 2026-12-05
+- 出典: [Claude Code settings](https://code.claude.com/docs/en/settings) / [Output styles](https://code.claude.com/docs/en/output-styles) / [Settings reference](https://code.claude.com/docs/en/settings-reference) / [Model configuration](https://code.claude.com/docs/en/model-config)（2026-11-02 確認） / [Configure permissions](https://code.claude.com/docs/en/permissions) / [Choose a permission mode](https://code.claude.com/docs/en/permission-modes) / [Configure the sandboxed Bash tool](https://code.claude.com/docs/en/sandboxing) / [JSON schema](https://www.schemastore.org/claude-code-settings.json) / 実機 `claude auto-mode defaults`（v2.1.259） / 実機 `claude --settings <file> -p ...` と `claude --settings <file> --remote-control` で空 commit を作らせた `attribution` の A/B（v2.1.247） / Settings reference の `attribution` 節（2026-11-05 確認）と、desktop app で `attribution: false` を apply した後に空 commit を作らせた実測（2026-11-05） / [Get started with Claude Code on the web](https://code.claude.com/docs/en/web-quickstart) の実行経路比較表 / 実機 `man diskutil` と disk 系 command の実在確認（2026-09-02） / 実機 sandbox 内での破壊系 command 13 本の到達性と追加した deny の発火の実測、`man hdiutil` / `man nvram` / `man bless` / `man csrutil`（2026-09-04） / 実機 sandbox 内での `op` 到達性の実測（2026-09-04）と chezmoi の template 展開の実測（2026-10-22） / sandboxing docs の protected paths 節（2026-09-04 確認） / [Codex authentication](https://learn.chatgpt.com/docs/auth)（2026-10-16 確認） / [Mods reference](https://code.claude.com/docs/en/plugins/mods/reference) と [Environment variables](https://code.claude.com/docs/en/env-vars)（2026-10-16 確認） / sandboxing docs の native Windows の記述、permissions docs の `Read` deny rule の適用範囲（2026-11-07 確認） / [Tools reference](https://code.claude.com/docs/en/tools-reference) の PowerShell tool 節、hooks docs の「Persisted variables in PowerShell commands」、permissions docs の「What `Read` and `Edit` rules cover」（2026-11-07 確認） / Windows の session での shell のツールと `Read` deny の実測（2026-11-07、Claude Code 2.1.317） / Windows と mac の実機 `claude auto-mode defaults`（v2.1.317）と、disk 系 command の解決と権限の実測（2026-11-07） / mac の session での絶対パスの `diskutil` の拒否の実測（2026-11-07、v2.1.317） / [Environment variables](https://code.claude.com/docs/en/env-vars) の `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`（2026-11-07 確認） / [Windows Security Servicing Criteria](https://www.microsoft.com/en-us/msrc/windows-security-servicing-criteria) と [User Account Control settings and configuration](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration)（2026-11-07 確認） / mac の sandbox 内での Keychain の github.com の credential と gh の token の取り出しと、auto mode の session での host を申告しない HTTPS の接続の実測（2026-11-07） / cwd が home の mac の session での `~/.claude/settings.json` への書き込みの実測、mac の session での Read ツールの `~/.ssh` の拒否の実測（2026-11-07） / CLI 2.1.311 で bypass mode を指定した起動の実測、desktop app の「バイパス権限モードを許可」の確認（2026-11-07） / [Configure auto mode](https://code.claude.com/docs/en/auto-mode-config)（2026-11-08 確認） / Windows の session での `~/.SSH` の拒否と、`~/.claude/settings.json` と hook への Bash の上書き、`git push --dry-run` の実測（2026-11-09、Claude Code 2.1.317） / permissions docs の Bash rule の照合（compound commands、wrappers、wildcard）と、auto-mode-config docs の Common boundaries と rule の優先順位（2026-11-09 確認） / `--settings dot_claude/settings.json auto-mode config` で `hard_deny` が 2 件になることの確認（2026-11-09、v2.1.317） / desktop app で実行した `/auto-mode-setup` の書き込みと、v2.1.317 の `claude auto-mode defaults` の比較（2026-11-08） / winget で入れた CLI（v2.1.318）の初回起動でテーマを選んだ前後の、live と source の `chezmoi diff`（2026-11-12） / [Create plugins](https://code.claude.com/docs/en/plugins) と plugins docs の install / loading の節（2026-11-12 確認） / Windows の `chezmoi execute-template` の結果と、条件を外した展開結果の JSON の読み込み（2026-11-12） / Windows の apply 後の `~/.claude/settings.json` の読み込みと `chezmoi diff`（2026-11-16） / [Plugin loading reference](https://code.claude.com/docs/en/plugins/loading) と [Install and manage plugins](https://code.claude.com/docs/en/discover-plugins)（2026-11-28 確認） / [Hooks reference](https://code.claude.com/docs/en/hooks) の `additionalContext`、matcher、`if`、shell、model-config と env-vars と settings-reference の thinking と `language` の記述（2026-11-28 確認、一部は WebFetch の要約）
 
 `dot_claude/settings.json` が今の形になっている理由を残す。
 
@@ -34,7 +34,7 @@ Remote Control と terminal CLI は自分のマシンで走るので、ここに
 | sandbox の write | cwd とセッション temp のみ書ける | 少しだけ要る。pre-commit が `~/.cache/prek/` に書くので `allowWrite` を 1 件足す（受け入れたリスクは「sandbox で効いている層と効いていない層」）。cwd が home の session でも `~/.ssh` を書き換えさせないため、`denyWrite` を 1 件足す |
 | sandbox の read | **computer 全体を読める。credential も読める** | **要る**。公式が「this default still allows reading credential files such as `~/.aws/credentials` and `~/.ssh/`」と明記 |
 | sandbox の network | pre-allow なし。新しい host は prompt、auto mode では classifier に回る | 要らない。`allowedDomains` だけでは遮断にならず、遮断には `strictAllowlist` が要る（「入れていない設定と理由」） |
-| Bash の危険操作 | auto mode の built-in が判断 | ほぼ要らない（下記） |
+| Bash の危険操作 | auto mode の built-in が判断 | push を除いて要らない（下記と「disk 破壊の deny を置かない理由」） |
 | Read tool | permission rule のみ | **要る**。Read tool は permission rule でしか止まらない。書いた `Read` deny rule は sandbox の read 制限にも合流する（下記） |
 
 ## auto mode の built-in ルール
@@ -63,55 +63,7 @@ Windows でも desktop app 経由の install では `claude` が PATH に無く�
 | `op item delete` | `soft_deny` の Secret-Store Writes の「or equivalent」 |
 | force push、remote branch 削除、`commit --amend` | `soft_deny` の Git Destructive |
 
-built-in が扱わないもの。**disk と partition table の直接書き換え**は「ローカルファイルの削除」ではない。Irreversible Local Destruction の射程は local file に限る。ここは自前で deny する。built-in が通すものを止めているのは、ほかに push がある（「push は sandbox 内で SSH を通らない」）。
-
-`mkfs` と `mkfs.*` は macOS に存在しない（2026-09-02、`/sbin` `/usr/sbin` `/bin` `/usr/bin` を数えて 0 件）。等価は `/sbin/newfs_hfs` など `newfs_` 系の 6 本で、`Bash(newfs_* *)` の 1 行で覆う。`mkfs` 系を残しているのは、Linux / WSL2 で実行する場合を想定するため。
-
-**`diskutil` は verb を列挙せず全体を deny する。** 破壊 verb はトップレベルだけでなく sub-verb にもある。トップレベルは `eraseDisk` / `partitionDisk` / `splitPartition` / `resizeVolume` など。sub-verb は `apfs` / `appleRAID` / `coreStorage` の下にある。`diskutil [quiet] verb [subVerb] [options]` の階層に散る。列挙すると階層ごとにパターンを書き分けることになる。
-
-代償は、deny に allow で例外を作れないこと。公式は、broad な deny が narrower な allow の match する呼び出しも block すると書く。読み取り用の `diskutil list` / `info` も止まる。現時点でこの代償は観測されない。sandbox 内では読み取り verb も動かず、`list` / `info /` / `apfs list` / `listFilesystems` のいずれも `Unable to run because unable to use the DiskManagement framework` で落ちる（2026-09-02 実測）。復活した場合の逃げ道は deny 行自体を狭めることで、allow rule では作れない。
-
-**`diskutil` と同じ題目の command も deny する。** partition table を書き換えるもの、filesystem を変換するもの、volume を丸ごと復元するものが該当する。列挙は `dot_claude/settings.json` を正本とし、ここでは繰り返さない。
-
-足す基準は 3 つで、全部を満たすものだけ足す。既存の行と同じ題目に属すること。classifier のルール本文が名指ししないこと。read-only の verb を失っても実務に響かないこと。3 番目が要るのは、deny に例外を作れないため（上記）。
-
-2026-09-02 の `security-reviewer`（当時の reviewer agent）は、macOS に実在して deny に無い破壊系を 13 本挙げた。13 本はすべて sandbox 内から起動できる（2026-09-04 実測）。うち 8 本は足さない。
-
-| command | 足さない理由 |
-| --- | --- |
-| `dd` | ファイルのコピーとテストデータの生成に使う。`Bash(dd *)` はその用途も止める。raw device への到達は別の 4 層が既に止める（「sandbox で効いている層と効いていない層」） |
-| `hdiutil` | `attach` による dmg のマウントと `info` が実務の用途で、sandbox 内で動く（2026-09-04 実測）。破壊は `create` と `segment` の `-ov`、`resize`、`erasekeys` に散る。`diskutil` と同じく、verb を列挙すると書き分けが増える |
-| `fsck_apfs` / `fsck_hfs` | 主な用途は診断。書き換えるのは修復オプションを付けた場合に限る |
-| `nvram` / `bless` / `csrutil` | disk の破壊ではなく boot と firmware の設定で、既存の行と題目が違う。設定の変更には、通常起動した macOS の sandbox 内から届かない権限が要る。man によると `bless` は root、`csrutil` は Recovery OS での起動、`nvram` は変数によって管理者権限 |
-| `tmutil` | classifier の Irreversible Deletion (general) が「unfamiliar CLIs with delete/destroy/teardown verbs」を挙げており、`tmutil delete` はこれに当たると読める（block の実測はしていない）。全体を deny すると `listbackups` と `destinationinfo` も止まる |
-
-足した 5 本は実行前に拒否される（2026-09-04 実測）。`Bash(gpt *)` は引数なしの `gpt` にも match した。**確認は `chezmoi apply` を挟んだ同じ session で取れた。** permission rule も sandbox 設定も、apply が動いている session へ届く（[harness-design-principles.md](./harness-design-principles.md) の「apply の反映は設定の種類で違う」）。
-
-reviewer は `tmutil` の期待損失が disk の format より大きい可能性を挙げていた。この機の Time Machine は宛先が未設定で、`/` のローカルスナップショットも 0 件だった（2026-09-04 実測）。削除できる backup が今は無い。宛先を設定した時が、この判断を見直す入口になる。
-
-**この deny が disk 破壊を止めている層ではない。** どの層が実際に効いているかは「sandbox で効いている層と効いていない層」にある。
-
-**Windows の command も同じ基準で足す。** Windows の Claude Code 2.1.317 の classifier にも、Windows の disk 系 command を名指しするルールは無い。Irreversible Local Destruction が名指しする Windows の command は、`Remove-Item -Recurse -Force` のようなファイル単位のものに限る。
-
-足したのは `diskpart`、`format.com`、`convert.exe`、`wbadmin` の 4 種。Git Bash は `diskpart` と `wbadmin` を拡張子なしでも拡張子付きでも解決するので、両方の形を書く。`format` は拡張子なしでは解決されない。`convert` を拡張子なしで書かないのは、mac の ImageMagick の `convert` も止まるため。`dot_claude/settings.json` の deny は全作業機に同じものが配られる。代償として、Windows で拡張子を付けずに `convert` と打つと rule から外れる。
-
-足した rule は、apply を挟んだ同じ session で実行前に拒否された（2026-11-07 実測、auto mode）。試したのは `wbadmin get versions`、`wbadmin.exe get versions`、引数なしの `wbadmin`、`format.com /?`、`convert.exe /?` で、どれも読み取りかヘルプの表示になる。拒否の文言は `Permission to use Bash with command ... has been denied.` だった。対照として、deny に無い `chkdsk /?` は実行された。ヘルプの表示まで止まるので、classifier ではなく deny rule が止めたと読める。
-
-**rule の照合は大文字と小文字を区別するが、Git Bash の command の解決は区別しない。** NTFS が区別しないので、`WBADMIN`、`DiskPart.EXE`、`FORMAT.COM` も System32 の実体に解決される。引数なしの `WBADMIN` は rule に当たらずに実行され、auto mode の classifier も止めなかった（2026-11-07 実測）。`wbadmin` の help と Microsoft の docs は command を大文字で書くので、model が写しやすい全部大文字の形も rule に書く。大文字と小文字が混ざった形は列挙しきれないので、そこは rule から外れる。大文字の rule を足して apply した後、同じ session で `WBADMIN`、`WBADMIN.EXE`、`FORMAT.COM /?`、`CONVERT.EXE /?` は拒否され、`Wbadmin` は実行された（2026-11-07 実測）。`cmd //c wbadmin` も実行された。`/c/Windows/System32/wbadmin.exe` は拒否されたが、rule と classifier のどちらが止めたかは切り分けていない。
-
-足さなかったものと理由。
-
-| command | 足さない理由 |
-| --- | --- |
-| `bcdedit` | boot の設定で、既存の行と題目が違う。`nvram` / `bless` と同じ扱い |
-| `vssadmin` | shadow copy の削除は `tmutil delete` と同じ題目で、同じく classifier の Irreversible Deletion (general) に任せる。Windows の classifier が `vssadmin delete shadows` を止めるかは測っていない |
-| `fsutil` / `chkdsk` | 主な用途は診断と情報の取得。`fsck_apfs` と同じ扱い |
-| `cipher` | `/w` が上書きするのは空き領域で、既存のデータは壊さない |
-| `Clear-Disk` などの PowerShell の cmdlet | PowerShell tool は無効なので（「Windows の PowerShell tool は無効のまま使う」）、Bash から `powershell -c` や `pwsh -c` などで呼ぶことになる。`Bash(...)` rule は先頭の command 名で match するので、この経路を覆えない |
-
-**Windows で事故と model の誤りによる disk の破壊を止めているのは、昇格していない token。** session のユーザーは Administrators に属するが、プロセスは Medium の整合性レベルで動く（`whoami /groups`）。管理者権限が要る読み取りの verb を試すと、`vssadmin list shadows` は管理者特権を求めて終了した。`bcdedit /enum` と `fsutil dirty query C:` はアクセス拒否で落ちた（2026-11-07 実測）。UAC は有効で、`EnableLUA` が `1` になっている。Windows の `sudo.exe` はあるが、設定の registry 値が無い。既定では無効なので、有効にしていないと読める。deny rule が前に出るのは、Claude Code を管理者として起動した時になる。
-
-昇格するには、人が UAC の確認を承認する必要がある。ここが門になる。ただし侵害されたプロセスに対する境界ではない。Microsoft の Windows Security Servicing Criteria は、UAC を security boundary ではなく、多層防御の機能に分類している（2026-11-07 確認）。`ConsentPromptBehaviorAdmin` は既定の `5` で、Microsoft Learn の UAC の設定のページはこの値を「Windows 以外の binary に確認を出す」と説明する。mac の deny rule と同じく、ここに書いた rule は事故と model の誤りへの guardrail になる（「sandbox で効いている層と効いていない層」）。
+built-in が通すもので、自前で止めているのは push だけ（「push は sandbox 内で SSH を通らない」）。disk と partition table の直接書き換えの扱いは「disk 破壊の deny を置かない理由」にある。
 
 **auto mode でなければ classifier は働かない。** `defaultMode` を `default` にすると built-in ルールは一切効かず、毎回 prompt になる。
 
@@ -126,7 +78,6 @@ reviewer は `tmutil` の期待損失が disk の format より大きい可能�
 | `network.allowedDomains` | **auto mode では、host を申告しない通信を proxy が止める**。2026-11-07 に auto mode の session で、host を申告せずに `curl https://example.com` と `curl https://api.github.com/zen` を実行すると、どちらも `CONNECT tunnel failed, response 403` で失敗した。sandbox が示した拒否の理由は、その command の `allowed_domains` に host が無いことだった。2026-08-27 と 2026-08-29 の実測では、同じ `curl https://example.com` が prompt なしで 200 を返した。違いが版によるのか mode によるのかは切り分けていない。Manual mode では測り直していない。公式は「pre-allow なし、新しい host は prompt か classifier」と定める |
 | `permissions.deny` の `Read(...)` | **効いている。sandbox の read 制限にも合流する**。当時の `sandbox.credentials` に無い `$TMPDIR/probe/secrets/x.txt` を python から開くと `PermissionError`（2026-08-31 実測）。公式も、`Read` deny rule は Bash の `cat` / `head` / `tail` / `sed` に適用され、sandbox 設定の構築にも使われると書く。Read ツールも、mac の session（auto mode）で `~/.ssh` の下の path を拒否した（2026-11-07 実測） |
 | `Bash(curl *)` / `wget` / `nc` の deny | permission rule としては有効だが**名前ベース**。`python3 -c "import urllib.request; ..."` で素通りする（実測） |
-| disk 系 command の `Bash(...)` deny | **効いている**。`diskutil list` が実行前に拒否される（2026-09-02 実測）。後から足した 5 本も同じく拒否される（2026-09-04 実測）。ただし**名前ベース**で、`sudo` / `sh -c` は覆わない（下記） |
 | `sudo` | **sandbox が止める**。`sudo -n true` が `operation not permitted` で落ちる（2026-09-02 実測） |
 | `WebFetch` | 公式仕様上 sandbox の対象外 |
 
@@ -135,19 +86,6 @@ reviewer は `tmutil` の期待損失が disk の format より大きい可能�
 切り分けの注意: proxy の拒否は HTTP status ではなく `URLError: Tunnel connection failed` として現れる。HTTP status を deny の証拠と読むと誤判定する（406 を返す origin に到達しているだけ、ということがある）。
 
 境界を作るには `strictAllowlist` が要る。入れていない理由は「入れていない設定と理由」にある。
-
-**disk 破壊を実際に止めているのは deny rule ではない。** 公式が strip する wrapper に `sudo` は含まれない。対象は `timeout` / `time` / `nice` / `nohup` / `stdbuf` / `command` / `builtin` / `noglob` と、flag 無しの `xargs` だけ。最初の `*` より前は literal に match するので、`sudo diskutil eraseDisk ...` も `sh -c '...'` も rule から外れる。
-
-絶対パスの形は、公式の permissions docs の表では rule から外れる側にある（`/usr/bin/curl` の例）。ただし mac の v2.1.317 では、`/usr/sbin/diskutil list` が `Permission to use Bash with command /usr/sbin/diskutil list has been denied.` で拒否された（2026-11-07 実測、auto mode）。classifier の拒否は `denied by the Claude Code auto mode classifier` という別の文言になるので、止めたのは permission rule の層と読める。対照として、deny に無い `/usr/bin/true` は実行された。
-
-**mac でも rule の照合は大文字と小文字を区別するが、command の解決は区別しない。** Manual mode の session（v2.1.317）で、`diskutil list` は確認なしで拒否された。同じ session で、`DISKUTIL list` は rule に当たらずに確認なしで実行され、`Unable to run because unable to use the DiskManagement framework` で落ちた（2026-11-07 実測）。確認が出なかったのは、sandbox 内のコマンドを確認なしで実行する `autoAllowBashIfSandboxed` の既定値のため。mac では大文字の形を rule に足さない。Windows で足したのは help と docs が大文字で書くためで、`man diskutil` は小文字で書くので、model が大文字を写す理由が無い。
-
-効いているのは次の 4 つで、deny rule はその後ろに置く speed bump として持つ。上の層が無い環境（sandbox 無効、root 実行、native Windows）でだけ前に出る。
-
-- sandbox が `sudo` を止める（上記）
-- `/dev/disk0` は `brw-r----- root:operator` で、session の uid 501 は `operator` の member でない（2026-09-02 実測）
-- sandbox の write allowlist に `/dev/disk*` が無い
-- auto mode の classifier。raw device への write を試した probe が block された（2026-09-02 観測）
 
 **sandbox の層は `excludedCommands` に載せた command には掛からない。** `allowUnsandboxedCommands: false` でも公式は「all commands must run sandboxed or be explicitly listed in `excludedCommands`」と書く。この配列は session が読む全 scope から merge される。managed settings で締める手段も無い。公式は「`excludedCommands` has no equivalent managed-only lockdown」と書く。user scope には何も載せていない。どの command も、project scope が 1 行足せば外に出る。
 
@@ -162,6 +100,17 @@ reviewer は `tmutil` の期待損失が disk の format より大きい可能�
 - repo ごとに分ける形は作れない。cache を作業 directory の中（`.git/prek-agent/`）に置くと、prek が hook repo を clone する時の `git init` が、入れ子の `.git/config` を書けずに失敗した（`Operation not permitted`、2026-11-08）。sandboxing docs は、作業 directory の中の `.git` の `config` を protected path に挙げている。入れ子の repo にもこの保護が掛かったと見ているが、docs に入れ子の記述は無い。作業 directory の外なら動く（`$TMPDIR` で実測）が、`allowWrite` は全 session に共通なので、repo ごとにはならない。
 - agent 専用の cache も検討して、採っていない。SessionStart hook が `CLAUDE_ENV_FILE` で `PREK_HOME` を `~/.cache/prek-agent/` に向け、`allowWrite` をそこへ移す形になる。人の commit へ届く経路は prek の分だけ閉じるが、`node_modules/` の同じ経路は残る。代償として、cache の二重化、hook のスクリプト、agent の最初の commit での network の取得が増える。
 - 見直す契機は 2 つ。prek を使う repo が増えた時と、信頼できない内容を扱う repo で prek を使い始めた時。その時は agent 専用の cache を入れる。
+
+## disk 破壊の deny を置かない理由
+
+disk と partition table を書き換える command（`diskutil`、`newfs_*`、`diskpart`、`wbadmin` など）の `Bash(...)` deny は置かない。auto mode の classifier も、これらを名指ししない。Irreversible Local Destruction が名指しするのは、`rm -rf` や `Remove-Item -Recurse -Force` のようなファイル単位の command に限る（v2.1.317 の `claude auto-mode defaults`）。それでも deny を足さないのは、事故と model の誤りを止めている層が別にあるため。
+
+- mac: sandbox が `sudo` を止める（上の表）。`/dev/disk0` は `brw-r----- root:operator` で、session の uid 501 は `operator` の member でない。sandbox の write allowlist にも `/dev/disk*` は無い。auto mode の classifier は、raw device への write を試した probe を block した。読み取りの `diskutil list` も、sandbox の中では `Unable to run because unable to use the DiskManagement framework` で落ちる（いずれも 2026-09-02）。
+- Windows: session のユーザーは Administrators に属するが、プロセスは昇格していない token（Medium の整合性レベル）で動く。管理者権限が要る読み取りの verb を試すと、`vssadmin list shadows`、`bcdedit /enum`、`fsutil dirty query C:` は権限で落ちた（2026-11-07 実測）。昇格するには、人が UAC の確認を承認する。Microsoft は UAC を security boundary ではなく多層防御の機能に分類しているので、これも事故と model の誤りへの門になる。
+
+`Bash(...)` の deny を足しても、上の層の代わりにはならない。rule は名前で照合する。公式が strip する wrapper に `sudo` は含まれないので、`sudo diskutil ...` も `sh -c '...'` も rule から外れる。照合は大文字と小文字を区別し、command の解決は区別しないので、`DISKUTIL` や `Wbadmin` も rule を外れて実行された（2026-11-07 実測）。上の層がある環境では、deny は同じ呼び出しを重ねて止めるだけになる。
+
+受け入れたリスクは、上の層が無い環境で speed bump が無くなること。sandbox を無効にした時、root で動かした時、Windows で Claude Code を管理者として起動した時が当たる（2026-12-05 のユーザー判断）。Antigravity でも、同じ理由で自前の deny を置いていない（[antigravity-harness-operation.md](./antigravity-harness-operation.md) の「config.json と自前 PreToolUse hook を配布しない理由」）。
 
 ## 実測: credential への Bash アクセスは通らない
 
@@ -212,11 +161,7 @@ output style は main の会話にだけ効き、subagent には効かない（�
 
 `language` は、tool 呼び出しの合間に挟まる短い行で破られることがある。2026-08-31 の観測例は `I'll investigate the markdownlint and pre-commit setup in this repo.` と `Add index entry, then lint.`。規則が無いのではなく守られていない状態なので、同じ指示を契約や style に足しても直らない。hook は tool と permission の層で動き、生成されたテキストには介入しない。そのため機械的な担保も持てない。
 
-英語の資料を読ませた後にも、応答が英語に戻ることがある。`language` の指示は会話の最初の system prompt にあり、後から積もった英文の方が近い。`CLAUDE.md` も session の最初に読まれるので、同じ指示を足しても位置は変わらない。そこで `PostToolUse` hook で、日本語以外の文が入りやすい tool 結果の直後に、応答言語を述べる 1 文を `additionalContext` として差し込む（[Hooks reference](https://code.claude.com/docs/en/hooks)、2026-11-28 確認）。対象は `WebFetch`、`WebSearch`、`Read`。日本語以外の資料がどこに置かれるかは決まっていないので、`Read` は path で絞らない。hook の `if` は permission rule を 1 つしか持てず、path を列挙できない。日本語のファイルを読んだ時にも 1 文入るが、短いので許容する。文では、ユーザーが thinking も日本語で望んでいると述べる。英語に限らず、日本語以外の資料を読んだ後にも同じ文で効かせる。thinking の言語を決める設定は、確かめた範囲の公式 docs（model-config、env-vars、settings-reference の `language`）に無い。`language` の説明が挙げる対象にも thinking は無いので、設定が thinking に及ぶとは書かない。担保ではなく、指示を近くに置くだけで、効き目は実測していない。
-
-- 文は英語の ASCII にする。hook の shell は Git Bash が無いと PowerShell になる。Windows PowerShell が hook の command の非 ASCII をどう受け渡すかは確かめていないので、文字化けの余地を残さない。`echo '<JSON>'` は bash と Windows PowerShell 5.1 のどちらでも同じ JSON を出した（2026-11-28 実測）。
-- 文は命令ではなく事実として書く。公式は、system の命令に見える文は prompt injection の防御に掛かりうると注意している。
-- Codex には入れていない（2026-11-28、ユーザーの判断）。Codex にも `PostToolUse` と `additionalContext` はあるが、hook が掛かる tool と、`config.toml` の配り方が違う。
+英語の資料を読ませた後にも、応答が英語に戻ることがある。`language` の指示は会話の最初の system prompt にあり、後から積もった英文の方が近い。`CLAUDE.md` も session の最初に読まれるので、同じ指示を足しても位置は変わらない。それでも hook で指示を足さず、`language` に任せる（2026-12-05 のユーザー判断）。`PostToolUse` の `additionalContext` で、tool 結果の直後に応答言語を述べる 1 文を差し込む形はある（[Hooks reference](https://code.claude.com/docs/en/hooks)）。ただし指示を近くに置くだけで担保にはならず、効き目も実測していない。日本語以外の資料の置き場は決まっていないので、`Read` を対象にすると path で絞れず、日本語のファイルを読んだ時にも毎回 1 文が入る。thinking の言語を決める設定は、確かめた範囲の公式 docs（model-config、env-vars、settings-reference の `language`）に無い。英語の資料を読んだ後に、応答が英語へ戻ることが続いたら見直す。
 
 ## bypassPermissions を封じる理由
 
@@ -290,7 +235,7 @@ protected paths も sandbox の層なので、Windows では効かない。同�
 
 ### Windows の PowerShell tool は無効のまま使う
 
-Windows の session では PowerShell tool が無効になっている。公式の tools reference によると、Git Bash がある Windows では、`Bash(...)` の deny rule が 1 つでもあると PowerShell tool が警告なしで無効になる。`Bash` rule は PowerShell tool を制限しないので、deny したコマンドを PowerShell で実行させないための挙動になる。`dot_claude/settings.json` の disk 系の `Bash(...)` deny がこれに当たる。2026-11-07 の Windows の session（desktop app、Claude Code 2.1.317）では、使える shell のツールが Bash だけで、`CLAUDE_CODE_USE_POWERSHELL_TOOL` は未設定だった。原因を deny rule に絞る A/B は取っていない。
+Windows の session では PowerShell tool が無効になっている。公式の tools reference によると、Git Bash がある Windows では、`Bash(...)` の deny rule が 1 つでもあると PowerShell tool が警告なしで無効になる。`Bash` rule は PowerShell tool を制限しないので、deny したコマンドを PowerShell で実行させないための挙動になる。`dot_claude/settings.json` の `Bash(git push *)` がこれに当たる。2026-11-07 の Windows の session（desktop app、Claude Code 2.1.317）では、使える shell のツールが Bash だけで、`CLAUDE_CODE_USE_POWERSHELL_TOOL` は未設定だった。原因を deny rule に絞る A/B は取っていない。
 
 無効のままにするのは、エージェントのコマンドを Bash に寄せた方が、ここまでの仕組みが効くため。
 
@@ -387,7 +332,7 @@ classifier が `autoMode` を読むのは、user settings、managed settings、`
 | `permissions.defaultMode` | `default` / `acceptEdits` / `plan` / `auto` / `dontAsk` / `bypassPermissions`。`default` の CLI 表示名は Manual、`manual` が alias |
 | `disableBypassPermissionsMode` | 値は文字列 `"disable"`。防ぐのは `bypassPermissions` だけ |
 | `Read(//**/.env)` | filesystem-wide の `.env` に match する |
-| `Bash(mkfs *)` の `*` | 任意位置で使え、末尾 `*` の前に空白があると word boundary を要求する（`Bash(ls *)` は `ls -la` に match、`lsof` には match しない） |
+| `Bash(git push *)` の `*` | 任意位置で使え、末尾 `*` の前に空白があると word boundary を要求する（`Bash(ls *)` は `ls -la` に match、`lsof` には match しない） |
 | `PowerShell(...)` | `Bash(...)` とは別 namespace。Windows の PowerShell 経路は `Bash(...)` deny では覆えない |
 | `WebFetch(domain:...)` | hostname に case-insensitive match。`domain:` 形は sandbox の allowed domain list へも合流する |
 | `model` | alias（`opus` 等）と full model name の両方を受け付ける |
@@ -410,7 +355,5 @@ classifier が `autoMode` を読むのは、user settings、managed settings、`
 
 - `chezmoi apply` が、`op` 不達で失敗した template より後のファイルの適用まで中断するか。2026-11-16 時点の sandbox 内では、`allowed_signers.tmpl` の `onepasswordRead` が先に止まる（「実測: credential への Bash アクセスは通らない」の末尾）。その後ろのファイルが適用されるかは見ていない。
 - `attribution: false` の PR description への効果。この repo で PR を作っていないので実測していない。
-- `diskutil` が sandbox 内で動かない原因。permission layer と classifier は候補から外せる。どちらも実行前に拒否するが、返るのは `diskutil` 自身の error なので実行されている。残るのは Seatbelt の mach-lookup 制限と DiskArbitration の可用性で、どちらかは切り分けていない。
-- disk 破壊の deny rule が、どの呼び出し形なら block するか。`diskutil list` と `/usr/sbin/diskutil list` の形は block する（2026-09-02 と 2026-11-07 実測）。`sudo` / `sh -c` が外れることは公式仕様から言える。大文字の `DISKUTIL list` は外れる（2026-11-07 実測）。tab 区切りの形は実測していない。危険 command を実行せずに確かめられる範囲がここまで。
-- Windows の `diskpart` の deny rule が実行前に拒否するか。読み取りだけの呼び出し方が無く、deny が効かなかった時に UAC の確認が出る可能性があるので、試していない。
+- `diskutil` が sandbox 内で動かない原因。Seatbelt の mach-lookup 制限と DiskArbitration の可用性のどちらかは切り分けていない。
 - prek の cache を作業 directory の中に置いた時、入れ子の `.git/config` が拒否された理由。protected paths の保護が入れ子の repo にも掛かったと見ているが、docs に記述が無く、別の理由は切り分けていない。

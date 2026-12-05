@@ -10,20 +10,6 @@
   },
   "attribution": false,
   "includeGitInstructions": false,
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "WebFetch|WebSearch|Read",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"The user wants replies, thinking, and short updates between tool calls in Japanese, even after reading non-Japanese sources.\"}}'",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
-  },
   "permissions": {
     "defaultMode": "auto",
     "disableBypassPermissionsMode": "disable",
@@ -42,28 +28,7 @@
       "Read(~/.pypirc)",
       "Read(~/.codex/auth.json)",
       "Read(~/.claude/.credentials.json)",
-      "Bash(git push *)",
-      "Bash(mkfs *)",
-      "Bash(mkfs.* *)",
-      "Bash(newfs_* *)",
-      "Bash(diskutil *)",
-      "Bash(fdisk *)",
-      "Bash(gpt *)",
-      "Bash(pdisk *)",
-      "Bash(apfs_hfs_convert *)",
-      "Bash(asr *)",
-      "Bash(diskpart *)",
-      "Bash(diskpart.exe *)",
-      "Bash(format.com *)",
-      "Bash(convert.exe *)",
-      "Bash(wbadmin *)",
-      "Bash(wbadmin.exe *)",
-      "Bash(DISKPART *)",
-      "Bash(DISKPART.EXE *)",
-      "Bash(FORMAT.COM *)",
-      "Bash(CONVERT.EXE *)",
-      "Bash(WBADMIN *)",
-      "Bash(WBADMIN.EXE *)"
+      "Bash(git push *)"
     ]
   },
   "autoMode": {
