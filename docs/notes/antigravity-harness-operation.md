@@ -1,7 +1,7 @@
 # Antigravity harness の運用
 
-- Date: 2026-12-03
-- 出典: 同梱スキル `agy-customizations`（`SKILL.md` / `docs/rules.md` / `docs/hooks.md` / `docs/skills.md`） / 同梱スキル `antigravity-guide`（`SKILL.md` / `references/app.md` / `references/cli.md` / `references/ide.md`） / 同梱スキル `plugin`（`SKILL.md`） / [Rules](https://antigravity.google/docs/rules.md) / [Hooks](https://antigravity.google/docs/hooks.md) / [Permissions](https://antigravity.google/docs/permissions.md) / [Terminal Sandbox](https://antigravity.google/docs/sandbox.md)（いずれも 2026-12-03 確認） / macOS の Antigravity 2.0 session での `chezmoi apply` 直後の実測（2026-12-03）
+- Date: 2026-12-05
+- 出典: 同梱スキル `agy-customizations`（`SKILL.md` / `docs/rules.md` / `docs/hooks.md` / `docs/skills.md`） / 同梱スキル `antigravity-guide`（`SKILL.md` / `references/app.md` / `references/cli.md` / `references/ide.md`） / 同梱スキル `plugin`（`SKILL.md`） / [Rules](https://antigravity.google/docs/rules.md) / [Hooks](https://antigravity.google/docs/hooks.md) / [Permissions](https://antigravity.google/docs/permissions.md) / [Terminal Sandbox](https://antigravity.google/docs/sandbox.md)（いずれも 2026-12-03 確認） / macOS の Antigravity 2.0 session での `chezmoi apply` 直後の実測（2026-12-03） / Windows の Antigravity 2.0 session での実行シェル実測（2026-12-05） / ユーザーによる Windows UI ターミナルと macOS 実行シェルの実機確認の報告（2026-12-05）
 
 `dot_gemini/config/` は chezmoi で `~/.gemini/config/`（Windows は `%USERPROFILE%\.gemini\config\`）へ配布する Antigravity 向け設定。契約と 4 つのスキルは `dot_claude/` および `dot_codex/` と同じ意図で書いている。違えているのは runtime の仕組みが異なる箇所だけ。
 
@@ -25,6 +25,14 @@
 - 既定の保護範囲が広い。Antigravity の Terminal Sandbox は既定で `.env`、`~/.ssh`、`~/.git-credentials`、ワークスペース外を不可視化する。Non-Workspace File Access も既定でワークスペース外の読み書きを止める。Claude Code のように既定で PC 全体を読める前提ではない。
 - 本体にネイティブの拒否機構がある。Settings の Permission Grants（`Deny > Ask > Allow`）と Command Denylist はインプロセスで評価される。ワークスペース内の `.env`・`secrets` や `git push` の明示的な拒否は、本体の設定で足りる（手順は `README.md` の「手作業が要るもの」）。
 - 同期 hook の実行コストと保守負債を避ける。`PreToolUse` は同期実行でエージェントのループを止める。ファイル操作やコマンドのたびに外部プロセス（特に Windows の `powershell.exe`）を起動して自前のシェル構文解析器を走らせる構成は、遅延と抜け穴の保守を増やす。
+
+## 実行シェル
+
+エージェントのコマンド実行（`run_command`）と、ユーザーが UI から開く対話用ターミナルは、起動するシェルが異なる場合がある。
+
+- Windows の `run_command`: Windows PowerShell 5.1（`powershell.exe`）が使われる。2026-12-05 に Windows 実機の Antigravity 2.0 session で実測したところ、PATH 上に `pwsh.exe` がある環境でも `$PSVersionTable.PSVersion` は `5.1.26100.10068`、実行ファイルは `powershell.exe` だった。そのため `&&` / `||` のチェーン、PowerShell 7+ 固有の構文、POSIX ユーティリティは前提にできない。
+- Windows の UI ターミナル: 同じ端末でも、Antigravity App の UI から開く対話用ターミナルでは `pwsh` が起動する（2026-12-05 のユーザー報告）。
+- macOS: ユーザーのログインシェル（`$SHELL`）が使われる（2026-12-05 のユーザー報告）。
 
 ## chezmoi repo 内での注意
 
