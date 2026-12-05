@@ -272,6 +272,12 @@ auto mode の built-in も push を止めない。`allow` の Git Push Destinati
 
 エージェントの commit も、人の commit と同じく 1Password の `op-ssh-sign` で署名し、承認は人が出す。sandbox の中から署名できるのは、上の `allowUnixSockets` で 1Password の `agent.sock` を通しているため。専用の鍵で署名していた構成は 2026-11-16 に廃止した（[agent-commit-signing-design.md](./agent-commit-signing-design.md)）。
 
+## Bash tool の実行シェル
+
+Bash tool のコマンドは、既定ではユーザーのログインシェル（`$SHELL`）で動く。公式の Environment variables docs によると、`$SHELL` が bash か zsh を指す時はそれを使い、そうでなければ `PATH` と標準のインストール先から、動く zsh、bash の順で探す。対応するのは bash と zsh だけで、`CLAUDE_CODE_SHELL` に bash か zsh の path を入れると上書きできる。動かない path は無視され、自動検出に戻る（2026-12-05 確認）。この repo は `CLAUDE_CODE_SHELL` を設定していない。
+
+- macOS: 2026-12-05 に macOS 実機の Claude Code desktop app の session で実測したところ、`/bin/zsh` 固定ではなく、`$SHELL` に設定された `/opt/homebrew/bin/zsh` が `$0` として起動した。
+
 ## Windows では sandbox の防御が効かない
 
 公式の sandboxing docs によると、native Windows では Claude Code の Bash と PowerShell のコマンドが sandbox の外で動く。`denyWrite`、`allowUnixSockets` と、`Read` deny の sandbox への合流は sandbox の層なので、Windows では効かない。`permissions.deny` の `Read(~/.ssh/**)` は sandbox の層ではない。Windows の session でも、Read ツール、Glob、Grep と、Bash の `ls ~/.ssh` は `~/.ssh` で拒否された。Read ツールは、`\` 区切りの path と `/` 区切りの path のどちらでも拒否された（2026-11-07 実測、Claude Code 2.1.317、auto mode。存在しないファイルと、何にも一致しない pattern で試した）。ただし公式によると、この rule が Bash に効くのは `cat` や `sed` のように Claude Code が認識するコマンドだけで、自分でファイルを開く Python などのスクリプトには効かない。PowerShell tool は無効のまま使う（下の「Windows の PowerShell tool は無効のまま使う」）。`chmod 700` や `ssh-keygen` が付ける `0600` も、Git for Windows の mount が `noacl` なので ACL に反映されない。他のローカルアカウントから鍵を守っているのは、`%USERPROFILE%` から継承した ACL だけになる。
