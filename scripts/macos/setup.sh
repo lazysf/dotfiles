@@ -214,6 +214,7 @@ install_ai_stack() {
   echo "==> AI ツール"
   cask claude
   create_claude_account_app
+  cask claude-code
   cask chatgpt
   cask antigravity
   cask antigravity-cli

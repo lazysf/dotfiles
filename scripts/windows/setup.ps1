@@ -278,6 +278,7 @@ function Install-AiStack {
     Write-Host '==> AI ツール'
     Install-WingetPackage Anthropic.Claude
     New-ClaudeAccountShortcut
+    Install-WingetPackage Anthropic.ClaudeCode
     Install-WingetPackage Google.Antigravity
     Install-WingetPackage Google.AntigravityCLI
     Install-WingetPackage Google.GeminiDesktop
