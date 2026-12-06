@@ -275,9 +275,12 @@ function Wait-OnePassword {
 }
 
 function Install-AiStack {
-    Write-Host '==> AI ツール (デスクトップ)'
+    Write-Host '==> AI ツール'
     Install-WingetPackage Anthropic.Claude
     New-ClaudeAccountShortcut
+    Install-WingetPackage Google.Antigravity
+    Install-WingetPackage Google.AntigravityCLI
+    Install-WingetPackage Google.GeminiDesktop
     # ChatGPT デスクトップは Microsoft Store 経由で入手可能だが現状未採用。
 }
 

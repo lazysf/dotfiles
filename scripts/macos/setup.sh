@@ -211,10 +211,13 @@ wait_for_onepassword() {
 }
 
 install_ai_stack() {
-  echo "==> AI ツール (デスクトップ)"
+  echo "==> AI ツール"
   cask claude
   create_claude_account_app
   cask chatgpt
+  cask antigravity
+  cask antigravity-cli
+  cask google-gemini
 }
 
 # Claude Desktop はアカウントを 1 つしか保持しないため、2 つ目のアカウントは別のデータフォルダで起動する。
