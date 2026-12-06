@@ -1,9 +1,9 @@
 # Antigravity harness の運用
 
 - Date: 2026-12-06
-- 出典: 同梱スキル `agy-customizations`（`SKILL.md` / `docs/rules.md` / `docs/hooks.md` / `docs/skills.md`） / 同梱スキル `antigravity-guide`（`SKILL.md` / `references/app.md` / `references/cli.md` / `references/ide.md`） / 同梱スキル `plugin`（`SKILL.md`） / [Rules](https://antigravity.google/docs/rules.md) / [Hooks](https://antigravity.google/docs/hooks.md) / [Permissions](https://antigravity.google/docs/permissions.md) / [Terminal Sandbox](https://antigravity.google/docs/sandbox.md)（いずれも 2026-12-03・2026-12-06 確認） / macOS の Antigravity 2.0 session での `chezmoi apply` 直後の実測（2026-12-03） / macOS・Windows の Antigravity 2.0 session での実行シェル実測（2026-12-05） / ユーザーによる Windows・macOS の UI ターミナルの実機確認の報告（2026-12-05） / Windows の Antigravity 2.0 session での適用後の設定読み込み・保護境界・識別子検査の実測（2026-12-05） / Windows の Antigravity 2.0 session での Settings 登録後の承認プロンプト動作の実測とユーザー報告（2026-12-06）
+- 出典: 同梱スキル `agy-customizations`（`SKILL.md` / `docs/rules.md` / `docs/hooks.md` / `docs/skills.md`） / 同梱スキル `antigravity-guide`（`SKILL.md` / `references/app.md` / `references/cli.md` / `references/ide.md`） / 同梱スキル `plugin`（`SKILL.md`） / [Rules](https://antigravity.google/docs/rules.md) / [Hooks](https://antigravity.google/docs/hooks.md) / [Permissions](https://antigravity.google/docs/permissions.md) / [Terminal Sandbox](https://antigravity.google/docs/sandbox.md)（いずれも 2026-12-03・2026-12-06 確認） / macOS の Antigravity 2.0 session での `chezmoi apply` 直後の実測（2026-12-03） / macOS・Windows の Antigravity 2.0 session での実行シェル実測（2026-12-05） / ユーザーによる Windows・macOS の UI ターミナルの実機確認の報告（2026-12-05） / Windows の Antigravity 2.0 session での適用後の設定読み込み・保護境界・識別子検査の実測（2026-12-05） / Windows の Antigravity 2.0 session での Settings 登録後の承認プロンプト動作の実測とユーザー報告（2026-12-06） / chezmoi v2.74.2 の一時ディレクトリでの `modify_private_config.json` 展開実測（2026-12-06）
 
-`dot_gemini/config/` は chezmoi で `~/.gemini/config/`（Windows は `%USERPROFILE%\.gemini\config\`）へ配布する Antigravity 向け設定。契約と 4 つのスキルは `dot_claude/` および `dot_codex/` と同じ意図で書いている。違えているのは runtime の仕組みが異なる箇所だけ。
+`dot_gemini/config/` は chezmoi で `~/.gemini/config/`（Windows は `%USERPROFILE%\.gemini\config\`）へ配布する Antigravity 向け設定。契約と 4 つのスキルは `dot_claude/` および `dot_codex/` と同じ意図で書いている。違えているのは runtime の仕組みが異なる箇所だけ。`config.json` 全体はこの repo から配布せず、決めたキーだけを上書きする（[ADR 0051](../adr/0051-manage-selected-antigravity-config-keys.md)）。
 
 ## 構成
 
@@ -16,9 +16,20 @@
 - スクリプトの OS 分岐: `skills/git-commit/scripts/` には macOS 用の `.sh` と Windows 用の `.ps1`・`.cs` のテンプレートを置く。不要な OS 側のファイルは `.chezmoiignore` で配布対象から外している。Windows では `powershell.exe`（5.1）で `check-identifiers.ps1` を呼ぶ。標準 sandbox（AppContainer）では `WindowsApps\pwsh.exe`（AppExecutionAlias）と Git 同梱の `sh.exe` を起動できないため（詳細は [git-commit-skill-design.md](./git-commit-skill-design.md#codex-の-os-ごとの識別子検査)）。
 - `dot_claude/mods/usage-band/` は Claude Code 専用の React mod のため移植しない。
 
-## config.json と自前 PreToolUse hook を配布しない理由
+## config.json の一部のキーの管理
 
-`~/.gemini/config/config.json` は `userSettings`、`globalPermissionGrants`、plugin の状態を持つ。Antigravity 本体と Language Server がこのファイルをアトミックに書き換える。同梱の `plugin` スキルも手編集を禁じているため、chezmoi の管理対象にしない。
+[`modify_private_config.json`](../../dot_gemini/config/modify_private_config.json) は chezmoi の modify テンプレート。apply の時に実機の `~/.gemini/config/config.json` を読み、テンプレートに並べた `userSettings` 配下のキーだけを上書きして書き戻す。管理するキーと値の正本はこのテンプレート。
+
+- 管理するのは、Permission Preset、Auto 実行ポリシー、Terminal Sandbox、Non-Workspace File Access、コンテキスト使用量表示の設定。端末間で揃えたい値で、端末固有のパスや識別子を含まない。
+- `plugins`、`sidecars`、`userSettings.remoteControlHostname`、`userSettings.permissionGrantsV2Migrated`、`userSettings.sandboxEnabledAtV2Migration`、Permission Grants / Command Denylist などの他のキーは触らず保持する。
+- Antigravity 本体と Language Server が `config.json` をアトミックに書き換える。同梱の `plugin` スキルが示す通り、Language Server を経由しない書き換えは live reload されず、起動中の同時書き込みで状態が失われる恐れがある。`chezmoi apply` は Antigravity を終了した状態で行う。
+- 実機にファイルが無い時は、管理するキーだけのファイルを作る。
+- 管理するキーの値が既にすべて同じ時は、元のファイルをそのまま返して手元の書式を保つ。
+- トップレベルが JSON オブジェクトでない場合、または `userSettings` がオブジェクト以外の値だった場合は、既存の値を壊す前にエラーで apply を止める。
+
+2026-12-06 に Windows の標準 sandbox 内で chezmoi v2.74.2 を使い、一時ディレクトリへの展開で次を確かめた。空入力からの新規作成、値がすべて一致する時のバイト単位の一致、値が異なる入力で `plugins`・`sidecars`・マイグレーション履歴を残して管理キーだけが更新されること、`userSettings` が文字列の入力とトップレベルが配列の入力で非 0 終了すること。
+
+## 自前 PreToolUse hook を置かない理由
 
 `dot_claude/settings.json.tmpl` の `deny` に相当する自前の `PreToolUse` hook も置かない。理由は 3 つある。
 
@@ -41,7 +52,7 @@ Antigravity は CWD からリポジトリルートへ遡って `GEMINI.md` と `
 
 ## 適用前後の確認
 
-配布前に macOS では `chezmoi diff ~/.gemini`、Windows では `chezmoi diff ~\.gemini` で差分を確認する。既存の `config.json` に影響しないことを確かめてから `chezmoi apply` を実行する。適用後は `chezmoi managed` と展開先の実体を突き合わせる。
+配布前に macOS では `chezmoi diff ~/.gemini`、Windows では `chezmoi diff ~\.gemini` で差分を確認する。`config.json` の差分は、管理するキーの値が実機と違う時にだけ出る。Antigravity を終了した状態で `chezmoi apply` を実行し、適用後は `chezmoi managed` と展開先の実体を突き合わせる。
 
 2026-12-03 に macOS の Antigravity 2.0 の実行中 session で、`chezmoi apply` 直後の turn に次を確認した。
 
@@ -60,5 +71,7 @@ Antigravity は CWD からリポジトリルートへ遡って `GEMINI.md` と `
 
 ## 未確認
 
+- `config.json` が未存在の状態で `modify_private_config.json` が生成した最小構成を先に置いた時、Antigravity の初回起動と V2 マイグレーションが正常に動くか。
+- 実機の macOS・Windows で Antigravity 終了後に `chezmoi apply` を通し、再起動後に管理キーが反映されることと他の状態が壊れないこと。
 - `WindowsApps` の AppExecutionAlias ではなく `C:\Program Files\PowerShell\7\pwsh.exe` に導入した PowerShell 7 を、Windows の標準 sandbox 内から起動できるか。
 - Windows で session 開始前からワークスペースに存在する `.env` に対して Terminal Sandbox の既定保護が効くか、および Permission Grants の `Deny` でプロンプトなしの即時拒否にした時の返却エラー。

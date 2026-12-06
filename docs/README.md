@@ -4,7 +4,7 @@
 
 - `docs/notes/`: repo-level の通常知見を置く
   - [agent-commit-signing-design.md](./notes/agent-commit-signing-design.md): 廃止。エージェントの commit を専用の鍵で署名するのをやめた理由と、使っていた時の構成、失効の手順、Windows での実測
-  - [antigravity-harness-operation.md](./notes/antigravity-harness-operation.md): Antigravity harness の構成、実行シェル、`config.json` と自前 `PreToolUse` hook を配布しない理由、適用前後の確認
+  - [antigravity-harness-operation.md](./notes/antigravity-harness-operation.md): Antigravity harness の構成、実行シェル、`config.json` の一部のキーの管理と自前 `PreToolUse` hook を置かない理由、適用前後の確認
   - [claude-code-settings-design.md](./notes/claude-code-settings-design.md): `settings.json` が default との差分だけで組まれている理由と、sandbox / permissions / output style / 実行シェルの実測記録
   - [claude-desktop-multi-account.md](./notes/claude-desktop-multi-account.md): Claude Desktop の 2 つ目のアカウントを `--user-data-dir` で起動する構成と、`~/.claude/` を共有する時の注意
   - [claude-md-design.md](./notes/claude-md-design.md): `CLAUDE.md` が今の形になっている理由
@@ -74,3 +74,4 @@
   - [0048-approve-codex-commits-outside-sandbox.md](./adr/0048-approve-codex-commits-outside-sandbox.md)
   - [0049-manage-selected-codex-config-keys.md](./adr/0049-manage-selected-codex-config-keys.md)
   - [0050-normalize-existing-adrs-once.md](./adr/0050-normalize-existing-adrs-once.md)
+  - [0051-manage-selected-antigravity-config-keys.md](./adr/0051-manage-selected-antigravity-config-keys.md)

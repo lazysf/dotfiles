@@ -1,0 +1,40 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  Antigravity 本体と Language Server がこのファイルを書き換えるので、ファイル全体ではなく下のキーだけを管理する。
+  他のキーは読み込んだまま残す。適用は Antigravity を終了した状態で行う。理由は docs/notes/antigravity-harness-operation.md。
+*/ -}}
+{{- $settings := list
+      (list "userSettings.autoExecutionPolicy" "CASCADE_COMMANDS_AUTO_EXECUTION_AUTO")
+      (list "userSettings.contextUsageIndicatorEnabled" true)
+      (list "userSettings.enableTerminalSandbox" true)
+      (list "userSettings.nonWorkspaceFileAccessPolicy" "AGENT_SETTING_POLICY_ASK")
+      (list "userSettings.permissionPreset" "AGENT_PERMISSION_PRESET_AUTO") -}}
+
+{{- /* setValueAtPath は渡した dict を書き換えるので、比較用の元の値は別に読む。 */ -}}
+{{- $original := dict -}}
+{{- $config := dict -}}
+{{- if ne (trim .chezmoi.stdin) "" -}}
+{{-   $parsedOriginal := fromJson .chezmoi.stdin -}}
+{{-   if not (kindIs "map" $parsedOriginal) -}}
+{{-     fail "config.json: top-level JSON value must be an object" -}}
+{{-   end -}}
+{{-   $original = $parsedOriginal -}}
+{{-   $config = fromJson .chezmoi.stdin -}}
+{{- end -}}
+
+{{- range $settings -}}
+{{-   $path := index . 0 -}}
+{{-   $table := index (splitList "." $path) 0 -}}
+{{- /* setValueAtPath はオブジェクト以外の値を黙ってオブジェクトに置き換えるので、既存の値を壊す前に止める。 */ -}}
+{{-   if and (ne $table $path) (hasKey $config $table) (not (kindIs "map" (index $config $table))) -}}
+{{-     fail (printf "config.json: %q is not an object; refusing to overwrite it with %q" $table $path) -}}
+{{-   end -}}
+{{-   $config = setValueAtPath $path (index . 1) $config -}}
+{{- end -}}
+
+{{- /* 値が同じ時は手元の書式を保つ。 */ -}}
+{{- if and (ne (trim .chezmoi.stdin) "") (eq (toJson $config) (toJson $original)) -}}
+{{-   .chezmoi.stdin -}}
+{{- else -}}
+{{-   toPrettyJson "  " $config -}}
+{{- end -}}

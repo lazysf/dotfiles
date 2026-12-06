@@ -110,7 +110,7 @@ disk と partition table を書き換える command（`diskutil`、`newfs_*`、`
 
 `Bash(...)` の deny を足しても、上の層の代わりにはならない。rule は名前で照合する。公式が strip する wrapper に `sudo` は含まれないので、`sudo diskutil ...` も `sh -c '...'` も rule から外れる。照合は大文字と小文字を区別し、command の解決は区別しないので、`DISKUTIL` や `Wbadmin` も rule を外れて実行された（2026-11-07 実測）。上の層がある環境では、deny は同じ呼び出しを重ねて止めるだけになる。
 
-受け入れたリスクは、上の層が無い環境で speed bump が無くなること。sandbox を無効にした時、root で動かした時、Windows で Claude Code を管理者として起動した時が当たる（2026-12-05 のユーザー判断）。Antigravity でも、同じ理由で自前の deny を置いていない（[antigravity-harness-operation.md](./antigravity-harness-operation.md) の「config.json と自前 PreToolUse hook を配布しない理由」）。
+受け入れたリスクは、上の層が無い環境で speed bump が無くなること。sandbox を無効にした時、root で動かした時、Windows で Claude Code を管理者として起動した時が当たる（2026-12-05 のユーザー判断）。Antigravity でも、同じ理由で自前の deny を置いていない（[antigravity-harness-operation.md](./antigravity-harness-operation.md) の「自前 PreToolUse hook を置かない理由」）。
 
 ## 実測: credential への Bash アクセスは通らない
 

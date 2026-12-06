@@ -19,6 +19,8 @@ id = "check-case-conflict"
 
 [[repos.hooks]]
 id = "check-json"
+# chezmoi の modify テンプレートで、JSON ではない。
+exclude = '^dot_gemini/config/modify_private_config\.json$'
 
 [[repos.hooks]]
 id = "check-merge-conflict"
