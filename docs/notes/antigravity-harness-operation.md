@@ -3,7 +3,7 @@
 - Date: 2026-12-06
 - 出典: 同梱スキル `agy-customizations`（`SKILL.md` / `docs/rules.md` / `docs/hooks.md` / `docs/skills.md`） / 同梱スキル `antigravity-guide`（`SKILL.md` / `references/app.md` / `references/cli.md` / `references/ide.md`） / 同梱スキル `plugin`（`SKILL.md`） / [Rules](https://antigravity.google/docs/rules.md) / [Hooks](https://antigravity.google/docs/hooks.md) / [Permissions](https://antigravity.google/docs/permissions.md) / [Terminal Sandbox](https://antigravity.google/docs/sandbox.md)（いずれも 2026-12-03・2026-12-06 確認） / macOS の Antigravity 2.0 session での `chezmoi apply` 直後の実測（2026-12-03） / macOS・Windows の Antigravity 2.0 session での実行シェル実測（2026-12-05） / ユーザーによる Windows・macOS の UI ターミナルの実機確認の報告（2026-12-05） / Windows の Antigravity 2.0 session での適用後の設定読み込み・保護境界・識別子検査の実測（2026-12-05） / Windows の Antigravity 2.0 session での Settings 登録後の承認プロンプト動作の実測とユーザー報告（2026-12-06） / chezmoi v2.74.2 の一時ディレクトリでの `modify_private_config.json` 展開実測（2026-12-06）
 
-`dot_gemini/config/` は chezmoi で `~/.gemini/config/`（Windows は `%USERPROFILE%\.gemini\config\`）へ配布する Antigravity 向け設定。契約と 4 つのスキルは `dot_claude/` および `dot_codex/` と同じ意図で書いている。違えているのは runtime の仕組みが異なる箇所だけ。`config.json` 全体はこの repo から配布せず、決めたキーだけを上書きする（[ADR 0051](../adr/0051-manage-selected-antigravity-config-keys.md)）。
+`dot_gemini/config/` は chezmoi で `~/.gemini/config/`（Windows は `%USERPROFILE%\.gemini\config\`）へ配布する Antigravity 向け設定。契約と共通の 4 つのスキル（`coding`、`git-commit`、`lapidary`、`scribe`）は `dot_claude/` および `dot_codex/` と同じ意図で書いている。違えているのは runtime の仕組みが異なる箇所だけ。さらに、内蔵のコードレビュー・セキュリティレビュー機能が無い runtime の差を埋めるため、`dot_gemini/config/skills/` には `code-review` と `security-review` の 2 スキルを追加している。`config.json` 全体はこの repo から配布せず、決めたキーだけを上書きする（[ADR 0051](../adr/0051-manage-selected-antigravity-config-keys.md)）。
 
 ## 構成
 
@@ -12,7 +12,7 @@
 - グローバルルールの名前: Antigravity は `GEMINI.md` と `AGENTS.md` の両方を読む。公式 docs と同梱ガイドの先頭・優先ファイル名が `GEMINI.md` のため、既定に合わせて `GEMINI.md` を使う。
 - 既定プロンプトとの重複の削除: Antigravity のシステムプロンプトは、権限・sandbox 境界の迂回禁止と、必要な単一コマンドだけを分離して `BypassSandbox: true` で申請する規律を既定で持つ。関連スキルを自動で読む指示も既定にある。そのため `GEMINI.md` と `skills/git-commit` からは、これらと重なる行を外している（[harness-design-principles.md](./harness-design-principles.md) の「削る基準」）。
 - 返答の文体と日本語の維持: Antigravity には Claude Code の `outputStyle` に当たる設定キーが無い。`PostToolUse` も空オブジェクト `{}` のみを期待するため、`additionalContext` で指示を差し込めない。そのため `Concise` の要点と、非日本語ソース読取後も日本語を保つ規定を `GEMINI.md` の「返答」に置いている。
-- 独立した review: 自作の reviewer agent は置かない。`skills/lapidary` は既定で subagent を起動せず、条件に当たる変更でだけ別コンテキスト（`self` subagent）によるレビューを提案する。
+- 独立した review: 常駐の自作 reviewer agent は置かない。Antigravity には Claude Code の `/code-review`・`/security-review` や Codex の `/review` に当たる内蔵レビューが無いため、その差を埋める専用スキル `skills/code-review` と `skills/security-review` を `dot_gemini/` 限定で置く。どちらも実行時に `define_subagent`（`EnableWriteTools: false`）で別コンテキストの read-only subagent を起動し、ファイルを編集せず指摘のみを返す。`skills/lapidary` は既定で subagent を起動せず、条件に当たる変更でだけこれら 2 つのスキルを提案する。
 - スクリプトの OS 分岐: `skills/git-commit/scripts/` には macOS 用の `.sh` と Windows 用の `.ps1`・`.cs` のテンプレートを置く。不要な OS 側のファイルは `.chezmoiignore` で配布対象から外している。Windows では `powershell.exe`（5.1）で `check-identifiers.ps1` を呼ぶ。標準 sandbox（AppContainer）では `WindowsApps\pwsh.exe`（AppExecutionAlias）と Git 同梱の `sh.exe` を起動できないため（詳細は [git-commit-skill-design.md](./git-commit-skill-design.md#codex-の-os-ごとの識別子検査)）。
 - `dot_claude/mods/usage-band/` は Claude Code 専用の React mod のため移植しない。
 
