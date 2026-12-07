@@ -2,7 +2,8 @@
 # 用途別 Install-*Stack ブロックで「何のためか」「他に何が依存か」を表す。
 # 同じパッケージが複数ブロックに出てよい（既導入 skip で 2 重実行コストはほぼ無い）。
 # 引数の machine profile は chezmoi の `.profile` と同じ値を取る。work では 1Password（会社管理の
-# パスワード管理ツール想定）、Zotero（仕事環境では不要）、Parsec（会社のマシンを外から操作させない）を入れない。
+# パスワード管理ツール想定）、Zotero（仕事環境では不要）、Parsec（会社のマシンを外から操作させない）、
+# Gemini、Antigravity、Antigravity CLI を入れない。
 # profile は 引数 → chezmoi の設定ファイル → 選択 の順で決める。既定値を持たせないのは、指定漏れで
 # 仕事のマシンに 1Password が入るのを防ぐため。
 # 設定ファイルが無ければ選んだ profile を書いておく。chezmoi init の promptChoiceOnce がこれを見つけ、
@@ -279,9 +280,11 @@ function Install-AiStack {
     Install-WingetPackage Anthropic.Claude
     New-ClaudeAccountShortcut
     Install-WingetPackage Anthropic.ClaudeCode
-    Install-WingetPackage Google.Antigravity
-    Install-WingetPackage Google.AntigravityCLI
-    Install-WingetPackage Google.GeminiDesktop
+    if ($MachineProfile -eq 'personal') {
+        Install-WingetPackage Google.Antigravity
+        Install-WingetPackage Google.AntigravityCLI
+        Install-WingetPackage Google.GeminiDesktop
+    }
     # ChatGPT デスクトップは Microsoft Store 経由で入手可能だが現状未採用。
 }
 

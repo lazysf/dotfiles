@@ -58,7 +58,7 @@ chezmoi init --apply lazysf
 
 ### work のマシン
 
-git の identity は `~/.config/git/config.local` に書きます。1Password と Zotero と Parsec は入りません。
+git の identity は `~/.config/git/config.local` に書きます。1Password と Zotero と Parsec は入りません。Windows では Gemini、Antigravity、Antigravity CLI も入りません。
 
 ### セットアップスクリプト
 
