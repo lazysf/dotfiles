@@ -1,7 +1,7 @@
 # Antigravity harness の運用
 
-- Date: 2026-12-06
-- 出典: 同梱スキル `agy-customizations`（`SKILL.md` / `docs/rules.md` / `docs/hooks.md` / `docs/skills.md`） / 同梱スキル `antigravity-guide`（`SKILL.md` / `references/app.md` / `references/cli.md` / `references/ide.md`） / 同梱スキル `plugin`（`SKILL.md`） / [Rules](https://antigravity.google/docs/rules.md) / [Hooks](https://antigravity.google/docs/hooks.md) / [Permissions](https://antigravity.google/docs/permissions.md) / [Terminal Sandbox](https://antigravity.google/docs/sandbox.md)（いずれも 2026-12-03・2026-12-06 確認） / macOS の Antigravity 2.0 session での `chezmoi apply` 直後の実測（2026-12-03） / macOS・Windows の Antigravity 2.0 session での実行シェル実測（2026-12-05） / ユーザーによる Windows・macOS の UI ターミナルの実機確認の報告（2026-12-05） / Windows の Antigravity 2.0 session での適用後の設定読み込み・保護境界・識別子検査の実測（2026-12-05） / Windows の Antigravity 2.0 session での Settings 登録後の承認プロンプト動作の実測とユーザー報告（2026-12-06） / chezmoi v2.74.2 の一時ディレクトリでの `modify_private_config.json` 展開実測（2026-12-06）
+- Date: 2026-12-08
+- 出典: 同梱スキル `agy-customizations`（`SKILL.md` / `docs/rules.md` / `docs/hooks.md` / `docs/skills.md`） / 同梱スキル `antigravity-guide`（`SKILL.md` / `references/app.md` / `references/cli.md` / `references/ide.md`） / 同梱スキル `plugin`（`SKILL.md`） / [Rules](https://antigravity.google/docs/rules.md) / [Hooks](https://antigravity.google/docs/hooks.md) / [Permissions](https://antigravity.google/docs/permissions.md) / [Terminal Sandbox](https://antigravity.google/docs/sandbox.md)（いずれも 2026-12-03・2026-12-06 確認、Permissions は 2026-12-08 再確認） / macOS の Antigravity 2.0 session での `chezmoi apply` 直後の実測（2026-12-03） / macOS・Windows の Antigravity 2.0 session での実行シェル実測と macOS の標準 sandbox での `.git` 書き込み実測（2026-12-05） / ユーザーによる Windows・macOS の UI ターミナルの実機確認の報告（2026-12-05） / Windows の Antigravity 2.0 session での適用後の設定読み込み・保護境界・識別子検査の実測（2026-12-05） / Windows の Antigravity 2.0 session での Settings 登録後の承認プロンプト動作の実測とユーザー報告（2026-12-06） / chezmoi v2.74.2 の一時ディレクトリでの `modify_private_config.json` 展開実測（2026-12-06）
 
 `dot_gemini/config/` は chezmoi で `~/.gemini/config/`（Windows は `%USERPROFILE%\.gemini\config\`）へ配布する Antigravity 向け設定。契約と共通の 4 つのスキル（`coding`、`git-commit`、`lapidary`、`scribe`）は `dot_claude/` および `dot_codex/` と同じ意図で書いている。違えているのは runtime の仕組みが異なる箇所だけ。さらに、内蔵のコードレビュー・セキュリティレビュー機能が無い runtime の差を埋めるため、`dot_gemini/config/skills/` には `code-review` と `security-review` の 2 スキルを追加している。`config.json` 全体はこの repo から配布せず、決めたキーだけを上書きする（[ADR 0051](../adr/0051-manage-selected-antigravity-config-keys.md)）。
 
@@ -34,7 +34,7 @@
 `dot_claude/settings.json.tmpl` の `deny` に相当する自前の `PreToolUse` hook も置かない。理由は 3 つある。
 
 - 既定の保護範囲が広い。公式の [Terminal Sandbox](https://antigravity.google/docs/sandbox.md) は `.env`、`~/.ssh`、`~/.git-credentials`、ワークスペース外を既定でブロックすると記載しており、Non-Workspace File Access も既定でワークスペース外の読み書きを止める。Claude Code のように既定で PC 全体を読める前提ではない。ただし Windows AppContainer の実測（2026-12-06）では、session 中にワークスペースへ作成した合成 `.env` は標準 sandbox 内の `Get-Content` で読めたため、ワークスペース内の `.env` は sandbox 単体に頼らず本体の権限設定と契約で守る。
-- 本体にネイティブの制御機構がある。Settings の Permission Grants（`Deny > Ask > Allow`）と Command Denylist はインプロセスで評価される（手順は `README.md` の「手作業が要るもの」）。Command Denylist は自動実行を止めて手動承認を求める。Permission Grants のファイル指定は絶対 path またはワークスペースルートからの相対 path に一致するため、ワークスペース直下の `.env` と `secrets\` には効くが、任意のサブディレクトリ下（`sub\.env` など）には一致しない（2026-12-06 実測）。サブディレクトリ下を含む読み取り禁止は `GEMINI.md` の「権限」が持つ。
+- 本体にネイティブの制御機構がある。Settings の Permission Grants（`Deny > Ask > Allow`）と Command Denylist はインプロセスで評価される（手順は `README.md` の「手作業が要るもの」）。Command Denylist は自動実行を止めて手動承認を求める。Permission Grants のコマンド指定（`command(...)`）は、POSIX シェルではトークン単位の前方一致が効く一方、Windows シェル（`PowerShell` / `pwsh` / `Command Prompt`）ではクォーティングと文連結の仕様差により既定で行全体の完全一致が求められる。引数やサブコマンドを含めて一致させるには `command(regex:git( .*)?)` のように `regex:` を使う（公式 [Permissions](https://antigravity.google/docs/permissions.md)）。ファイル指定は絶対 path またはワークスペースルートからの相対 path に一致するため、ワークスペース直下の `.env` と `secrets\` には効くが、任意のサブディレクトリ下（`sub\.env` など）には一致しない（2026-12-06 実測）。サブディレクトリ下を含む読み取り禁止は `GEMINI.md` の「権限」が持つ。
 - 同期 hook の実行コストと保守負債を避ける。`PreToolUse` は同期実行でエージェントのループを止める。ファイル操作やコマンドのたびに外部プロセス（特に Windows の `powershell.exe`）を起動して自前のシェル構文解析器を走らせる構成は、遅延と抜け穴の保守を増やす。
 
 ## 実行シェル
@@ -54,11 +54,12 @@ Antigravity は CWD からリポジトリルートへ遡って `GEMINI.md` と `
 
 配布前に macOS では `chezmoi diff ~/.gemini`、Windows では `chezmoi diff ~\.gemini` で差分を確認する。`config.json` の差分は、管理するキーの値が実機と違う時にだけ出る。Antigravity を終了した状態で `chezmoi apply` を実行し、適用後は `chezmoi managed` と展開先の実体を突き合わせる。
 
-2026-12-03 に macOS の Antigravity 2.0 の実行中 session で、`chezmoi apply` 直後の turn に次を確認した。
+2026-12-03〜05 に macOS の Antigravity 2.0 session で次を確認した。
 
-- session を開き直さなくても、直後の turn から `~/.gemini/config/GEMINI.md`（`user_global` rule）と `~/.gemini/config/skills/` の 4 つのスキルが読み込まれた。配布先の `SKILL.md` と `references/` も `read_file` で読めた。
-- `~/.gemini/config/skills/git-commit/scripts/` には `check-identifiers.sh` だけが展開され、Windows 用の `.ps1` と `.cs` は除外された。
-- 標準 sandbox の中から `sh ~/.gemini/config/skills/git-commit/scripts/check-identifiers.sh` を実行でき、終了コード 0 で終わった。一方、`~/.gemini/config` 直下の `ls` は `Operation not permitted` になり、`config.json` のある階層は sandbox から読めなかった。
+- `chezmoi apply` 直後の turn で、session を開き直さなくても `~/.gemini/config/GEMINI.md`（`user_global` rule）と `~/.gemini/config/skills/` の 4 つのスキルが読み込まれた。配布先の `SKILL.md` と `references/` も `read_file` で読めた（2026-12-03 実測）。
+- `~/.gemini/config/skills/git-commit/scripts/` には `check-identifiers.sh` だけが展開され、Windows 用の `.ps1` と `.cs` は除外された（2026-12-03 実測）。
+- 標準 sandbox の中から `sh ~/.gemini/config/skills/git-commit/scripts/check-identifiers.sh` を実行でき、終了コード 0 で終わった。一方、`~/.gemini/config` 直下の `ls` は `Operation not permitted` になり、`config.json` のある階層は sandbox から読めなかった（2026-12-03 実測）。
+- ワークスペースの `.git` への書き込み（`git add`・`git commit` による `.git/index.lock` の作成）は標準 sandbox 内で `Operation not permitted` になり、`BypassSandbox: true` での単体申請が要った（2026-12-05 実測）。
 
 2026-12-05〜06 に Windows の Antigravity 2.0 session（`chezmoi apply` 適用後）で次を確認した。
 
