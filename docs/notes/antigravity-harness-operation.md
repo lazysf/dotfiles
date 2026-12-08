@@ -10,6 +10,7 @@
 `~/.gemini/config/` は Antigravity 2.0 App、IDE、CLI（`agy`）が共通で読むグローバル設定ルート。運用契約は [`dot_gemini/config/GEMINI.md`](../../dot_gemini/config/GEMINI.md) の 1 枚に集約し、`rules/` には分けない（理由は [memory-surface-design.md](./memory-surface-design.md)）。
 
 - グローバルルールの名前: Antigravity は `GEMINI.md` と `AGENTS.md` の両方を読む。公式 docs と同梱ガイドの先頭・優先ファイル名が `GEMINI.md` のため、既定に合わせて `GEMINI.md` を使う。
+- repo 直下に `GEMINI.md` ラッパーを置かない理由: Antigravity は repo 直下の `AGENTS.md` を直接読む。同じディレクトリに `GEMINI.md` と `AGENTS.md` の両方があると両方とも読み込まれるため、`CLAUDE.md`（`@AGENTS.md`）に倣って `GEMINI.md` から `@[AGENTS](AGENTS.md)` で取り込むと内容が二重に入る。repo 直下の `GEMINI.md` は Antigravity 固有の追加ルールが要る時だけ置く。
 - 既定プロンプトとの重複の削除: Antigravity のシステムプロンプトは、権限・sandbox 境界の迂回禁止と、必要な単一コマンドだけを分離して `BypassSandbox: true` で申請する規律を既定で持つ。関連スキルを自動で読む指示も既定にある。そのため `GEMINI.md` と `skills/git-commit` からは、これらと重なる行を外している（[harness-design-principles.md](./harness-design-principles.md) の「削る基準」）。
 - 返答の文体と日本語の維持: Antigravity には Claude Code の `outputStyle` に当たる設定キーが無い。`PostToolUse` も空オブジェクト `{}` のみを期待するため、`additionalContext` で指示を差し込めない。そのため `Concise` の要点と、非日本語ソース読取後も日本語を保つ規定を `GEMINI.md` の「返答」に置いている。
 - 独立した review: 常駐の自作 reviewer agent は置かない。Antigravity には Claude Code の `/code-review`・`/security-review` や Codex の `/review` に当たる内蔵レビューが無いため、その差を埋める専用スキル `skills/code-review` と `skills/security-review` を `dot_gemini/` 限定で置く。どちらも実行時に `define_subagent`（`EnableWriteTools: false`）で別コンテキストの read-only subagent を起動し、ファイルを編集せず指摘のみを返す。`skills/lapidary` は既定で subagent を起動せず、条件に当たる変更でだけこれら 2 つのスキルを提案する。
@@ -31,11 +32,13 @@
 
 ## 自前 PreToolUse hook を置かない理由
 
-`dot_claude/settings.json.tmpl` の `deny` に相当する自前の `PreToolUse` hook も置かない。理由は 3 つある。
+`dot_claude/settings.json` の `deny` に相当する自前の `PreToolUse` hook も置かない。理由は 3 つある。
 
 - 既定の保護範囲が広い。公式の [Terminal Sandbox](https://antigravity.google/docs/sandbox.md) は `.env`、`~/.ssh`、`~/.git-credentials`、ワークスペース外を既定でブロックすると記載しており、Non-Workspace File Access も既定でワークスペース外の読み書きを止める。Claude Code のように既定で PC 全体を読める前提ではない。ただし Windows AppContainer の実測（2026-12-06）では、session 中にワークスペースへ作成した合成 `.env` は標準 sandbox 内の `Get-Content` で読めたため、ワークスペース内の `.env` は sandbox 単体に頼らず本体の権限設定と契約で守る。
 - 本体にネイティブの制御機構がある。Settings の Permission Grants（`Deny > Ask > Allow`）と Command Denylist はインプロセスで評価される（手順は `README.md` の「手作業が要るもの」）。Command Denylist は自動実行を止めて手動承認を求める。Permission Grants のコマンド指定（`command(...)`）は、POSIX シェルではトークン単位の前方一致が効く一方、Windows シェル（`PowerShell` / `pwsh` / `Command Prompt`）ではクォーティングと文連結の仕様差により既定で行全体の完全一致が求められる。引数やサブコマンドを含めて一致させるには `command(regex:git( .*)?)` のように `regex:` を使う（公式 [Permissions](https://antigravity.google/docs/permissions.md)）。ファイル指定は絶対 path またはワークスペースルートからの相対 path に一致するため、ワークスペース直下の `.env` と `secrets\` には効くが、任意のサブディレクトリ下（`sub\.env` など）には一致しない（2026-12-06 実測）。サブディレクトリ下を含む読み取り禁止は `GEMINI.md` の「権限」が持つ。
 - 同期 hook の実行コストと保守負債を避ける。`PreToolUse` は同期実行でエージェントのループを止める。ファイル操作やコマンドのたびに外部プロセス（特に Windows の `powershell.exe`）を起動して自前のシェル構文解析器を走らせる構成は、遅延と抜け穴の保守を増やす。
+
+将来 `PreToolUse` hook を書く時は、同梱 docs と公開公式 docs の仕様差に注意する。同梱の `agy-customizations/docs/hooks.md` には `auto_approve` の記載が無く、`"allow"` が自動許可と説明されている。一方、公開公式 docs の [Hooks](https://antigravity.google/docs/hooks.md) では `decision` が必須で、既定ポリシーへ委譲するパススルーが `"allow"`、確認プロンプトを飛ばす自動承認が `"auto_approve"` と分けられている。空オブジェクト `{}` は `decision` 欠落として拒否扱いになる（2026-12-03 確認）。
 
 ## 実行シェル
 
