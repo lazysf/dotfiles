@@ -1,6 +1,6 @@
 # lapidary skill の設計
 
-- Date: 2026-11-14
+- Date: 2026-12-10
 - 出典: [Extend Claude Code](https://code.claude.com/docs/en/features-overview) / [Extend Claude with skills](https://code.claude.com/docs/en/skills) / [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices)（2026-11-08 確認） / [Best practices for skill creators](https://agentskills.io/skill-creation/best-practices) / [Specification](https://agentskills.io/specification) / [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) v4.9.0 / 組み込みの `/code-review` と `/security-review` の instructions / [Optimizing skill descriptions](https://agentskills.io/skill-creation/optimizing-descriptions)（2026-11-13 確認） / この repo の review 運用の実測 / skill-creator の `run_eval` による発火の比較（2026-11-13〜14）
 
 `lapidary` skill が今の形になっている理由を残す。skill 本体を読んでも分からない前提と判断に絞る。
@@ -100,6 +100,8 @@ lint、test、build は、実装の途中で回す検証の役目で、見直し
 ## 「過剰さ」を doc とコードで分けている理由
 
 観点のうち「過剰さ」だけが、対象が doc かコードかで分岐している。読み手の判断に効かない記述と、頼まれていない抽象は、どちらも過剰だが探し方が違う。前者は書いた文を字面で読み直せば出るのに対し、後者は呼び出し元を数えないと出ない。
+
+コード内のコメントは記述だが、「コード」側に置いている。コード本体や型との突き合わせが要るうえ、コードだけを変えた差分で「doc と文章」の項目が飛ばされても拾えるようにするため。
 
 コード側に除外を添えてあるのは、過剰さの特徴と security の正しい形が重なるため。auth middleware や sanitize wrapper のように境界を 1 箇所へ集約した層は、呼び出し元が 1 つであることが正しい。多層防御（timeout、`finally` の後始末、fail-safe な default、境界を越えた後の再検証）は、定義上、正常系で振る舞いが変わらない。効くのは異常系と敵対的入力だけ。除外が無いと、この観点がそれらを毎回の削除候補として名指しする。この skill は commit 前の既定の工程で回り、security の review はユーザーが選んだ時だけ走るので、削る側だけが既定で動くことになる。
 
