@@ -3,7 +3,8 @@
 # 用途別 install_*_stack ブロックで「何のためか」「他に何が依存か」を表す。
 # 同じパッケージが複数ブロックに出てよい（既導入 skip で 2 重実行コストはほぼ無い）。
 # 引数の machine profile は chezmoi の `.profile` と同じ値を取る。work では 1Password（会社管理の
-# パスワード管理ツール想定）、Zotero（仕事環境では不要）、Parsec（会社のマシンを外から操作させない）を入れない。
+# パスワード管理ツール想定）、Zotero（仕事環境では不要）、Parsec（会社のマシンを外から操作させない）、
+# Meltype（個人 tap・Apple 未公証の IME）を入れない。
 # profile は 引数 → chezmoi の設定ファイル → 選択 の順で決める。既定値を持たせないのは、指定漏れで
 # 仕事のマシンに 1Password が入るのを防ぐため。
 # 設定ファイルが無ければ選んだ profile を書いておく。chezmoi init の promptChoiceOnce がこれを見つけ、
@@ -64,25 +65,42 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 # 事前に installed list を取って skip 判定する。
 installed_formulas="$(brew list --formula -1)"
 installed_casks="$(brew list --cask -1)"
+installed_taps="$(brew tap)"
 
 install_if_missing() {
   local kind="$1" name="$2" installed="$3"
-  if grep -qx "$name" <<<"$installed"; then
-    echo "  - $name (skip)"
+  # tap 経由 (user/tap/name 形式) は basename で skip 判定する (brew list は basename のみ)。
+  local check="${name##*/}"
+  if grep -qx "$check" <<<"$installed"; then
+    echo "  - $check (skip)"
     return
   fi
   echo "  + $name"
   # 同じパッケージが後のブロックにも出るので、installed list へ足して 2 回目を skip させる。
   if [[ "$kind" == "formula" ]]; then
     brew install "$name"
-    installed_formulas+=$'\n'"$name"
+    installed_formulas+=$'\n'"$check"
   else
     brew install --cask "$name"
-    installed_casks+=$'\n'"$name"
+    installed_casks+=$'\n'"$check"
   fi
 }
 formula() { install_if_missing formula "$1" "$installed_formulas"; }
 cask()    { install_if_missing cask "$1" "$installed_casks"; }
+tap() {
+  local name="$1" url="${2:-}"
+  if grep -qx "$name" <<<"$installed_taps"; then
+    echo "  - $name (skip tap)"
+    return
+  fi
+  echo "  + tap $name"
+  if [[ -n "$url" ]]; then
+    brew tap "$name" "$url"
+  else
+    brew tap "$name"
+  fi
+  installed_taps+=$'\n'"$name"
+}
 
 install_shell_stack() {
   echo "==> shell (zsh + プロンプト)"
@@ -269,6 +287,12 @@ install_remote_desktop_stack() {
   cask parsec
 }
 
+install_ime_stack() {
+  echo "==> IME"
+  tap yksr-melt/meltype https://github.com/yksr-melt/Meltype.git  # homebrew- 接頭辞が無いリポジトリのため URL を渡す。skip 判定は小文字の表示名
+  cask yksr-melt/meltype/meltype
+}
+
 install_shell_stack
 install_modern_cli_stack
 install_git_stack
@@ -288,6 +312,7 @@ install_editor_gui_stack
 if [[ "$machine_profile" == "personal" ]]; then
   install_research_stack
   install_remote_desktop_stack
+  install_ime_stack
 fi
 
 echo "==> 完了しました"
