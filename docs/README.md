@@ -3,26 +3,30 @@
 この `docs/` は、この dotfiles repo を保守するときに参照する知見の置き場。
 
 - `docs/notes/`: repo-level の通常知見を置く
-  - [agent-commit-signing-design.md](./notes/agent-commit-signing-design.md): 廃止。エージェントの commit を専用の鍵で署名するのをやめた理由と、使っていた時の構成、失効の手順、Windows での実測
-  - [antigravity-harness-operation.md](./notes/antigravity-harness-operation.md): Antigravity harness の構成、実行シェル、`config.json` の一部のキーの管理と自前 `PreToolUse` hook を置かない理由、適用前後の確認
-  - [claude-code-settings-design.md](./notes/claude-code-settings-design.md): `settings.json` が default との差分だけで組まれている理由と、sandbox / permissions / output style / 実行シェルの実測記録
-  - [claude-desktop-multi-account.md](./notes/claude-desktop-multi-account.md): Claude Desktop の 2 つ目のアカウントを `--user-data-dir` で起動する構成と、`~/.claude/` を共有する時の注意
-  - [claude-md-design.md](./notes/claude-md-design.md): `CLAUDE.md` が今の形になっている理由
-  - [claude-mods-testing.md](./notes/claude-mods-testing.md): mod の配布の仕組みと、`claude plugin validate` / `test` を展開先で実行する理由
-  - [codex-harness-operation.md](./notes/codex-harness-operation.md): Codex harness の構成と権限の注意、配布の検証範囲、適用前後の確認
-  - [coding-skill-design.md](./notes/coding-skill-design.md): `coding` skill が今の形になっている理由
-  - [gh-authentication-design.md](./notes/gh-authentication-design.md): 廃止。gh をやめた理由と、使っていた時の token を 1Password から渡す構成と実測
-  - [git-commit-skill-design.md](./notes/git-commit-skill-design.md): `git-commit` skill が今の形になっている理由と commit 履歴の実測
-  - [git-signature-verification-design.md](./notes/git-signature-verification-design.md): 手元で commit の署名を検証する構成の理由と、allowed_signers の形式の実測、GitHub 側で署名を必須にする ruleset の管理方法
-  - [harness-design-principles.md](./notes/harness-design-principles.md): この harness に何を置き、どう書くかの判断基準
-  - [lapidary-skill-design.md](./notes/lapidary-skill-design.md): `lapidary` skill が今の形になっている理由と、組み込みの review との使い分け
-  - [lint-and-pre-commit-execution.md](./notes/lint-and-pre-commit-execution.md): rumdl / tombi の手動と commit 時の 2 経路、rumdl の rule の選び方、prek による実行、commit message と `.ps1` の BOM の検査の実測
-  - [macos-onepassword-setup-check.md](./notes/macos-onepassword-setup-check.md): macOS の setup で 1Password の CLI 連携と SSH agent の設定を待つ経路の、擬似端末での検証とユーザーからの報告
-  - [memory-surface-design.md](./notes/memory-surface-design.md): 配布する memory を `CLAUDE.md` 1 枚にしている理由と、`paths` 付き rule が発火する条件の実測
-  - [nodejs-version-manager-selection.md](./notes/nodejs-version-manager-selection.md): Node.js version manager に nvm を使う理由と、ほかの候補を使わない理由
-  - [scribe-skill-design.md](./notes/scribe-skill-design.md): `scribe` skill が今の形になっている理由
-  - [skill-trigger-eval.md](./notes/skill-trigger-eval.md): skill-creator の `run_eval` で skill の発火を比べる時の手順と、使用量、認証、結果を歪めるものの注意
-  - [usage-band-mod-rendering.md](./notes/usage-band-mod-rendering.md): `usage-band` mod が文字のバーで描く理由と、desktop app で列を揃える時の制約の実測
+  - repo 保守・開発:
+    - [repo-development-gotchas.md](./notes/repo-development-gotchas.md): chezmoi テンプレート、prek / lint、setup スクリプト、保守時の追従漏れに関する制約と実測のまとめ
+    - [lint-and-pre-commit-execution.md](./notes/lint-and-pre-commit-execution.md): rumdl / tombi の手動と commit 時の 2 経路、rumdl の rule の選び方、prek による実行、commit message と `.ps1` の BOM の検査の実測
+    - [claude-desktop-multi-account.md](./notes/claude-desktop-multi-account.md): Claude Desktop の 2 つ目のアカウントを `--user-data-dir` で起動する構成と、`~/.claude/` を共有する時の注意
+    - [git-signature-verification-design.md](./notes/git-signature-verification-design.md): 手元で commit の署名を検証する構成の理由と、allowed_signers の形式の実測、GitHub 側で署名を必須にする ruleset の管理方法
+    - [macos-onepassword-setup-check.md](./notes/macos-onepassword-setup-check.md): macOS の setup で 1Password の CLI 連携と SSH agent の設定を待つ経路の、擬似端末での検証とユーザーからの報告
+    - [nodejs-version-manager-selection.md](./notes/nodejs-version-manager-selection.md): Node.js version manager に nvm を使う理由と、ほかの候補を使わない理由
+  - harness・skill 設計と運用:
+    - [antigravity-harness-operation.md](./notes/antigravity-harness-operation.md): Antigravity harness の構成、実行シェル、`config.json` の一部のキーの管理と自前 `PreToolUse` hook を置かない理由、適用前後の確認
+    - [claude-code-settings-design.md](./notes/claude-code-settings-design.md): `settings.json` が default との差分だけで組まれている理由と、sandbox / permissions / output style / 実行シェルの実測記録
+    - [claude-md-design.md](./notes/claude-md-design.md): `CLAUDE.md` が今の形になっている理由
+    - [claude-mods-testing.md](./notes/claude-mods-testing.md): mod の配布の仕組みと、`claude plugin validate` / `test` を展開先で実行する理由
+    - [codex-harness-operation.md](./notes/codex-harness-operation.md): Codex harness の構成と権限の注意、配布の検証範囲、適用前後の確認
+    - [coding-skill-design.md](./notes/coding-skill-design.md): `coding` skill が今の形になっている理由
+    - [git-commit-skill-design.md](./notes/git-commit-skill-design.md): `git-commit` skill が今の形になっている理由と commit 履歴の実測
+    - [harness-design-principles.md](./notes/harness-design-principles.md): この harness に何を置き、どう書くかの判断基準
+    - [lapidary-skill-design.md](./notes/lapidary-skill-design.md): `lapidary` skill が今の形になっている理由と、組み込みの review との使い分け
+    - [memory-surface-design.md](./notes/memory-surface-design.md): 配布する memory を `CLAUDE.md` 1 枚にしている理由と、`paths` 付き rule が発火する条件の実測
+    - [scribe-skill-design.md](./notes/scribe-skill-design.md): `scribe` skill が今の形になっている理由
+    - [skill-trigger-eval.md](./notes/skill-trigger-eval.md): skill-creator の `run_eval` で skill の発火を比べる時の手順と、使用量、認証、結果を歪めるものの注意
+    - [usage-band-mod-rendering.md](./notes/usage-band-mod-rendering.md): `usage-band` mod が文字のバーで描く理由と、desktop app で列を揃える時の制約の実測
+  - 廃止済み:
+    - [agent-commit-signing-design.md](./notes/agent-commit-signing-design.md): 廃止。エージェントの commit を専用の鍵で署名するのをやめた理由と、使っていた時の構成、失効の手順、Windows での実測
+    - [gh-authentication-design.md](./notes/gh-authentication-design.md): 廃止。gh をやめた理由と、使っていた時の token を 1Password から渡す構成と実測
 - `docs/adr/`: `Accepted` / `Superseded` を含む repo-level の状態付き判断台帳を置く
   - [0001-common-codex-harness-lives-in-dot_codex.md](./adr/0001-common-codex-harness-lives-in-dot_codex.md)
   - [0002-project-specific-knowledge-lives-in-project-docs.md](./adr/0002-project-specific-knowledge-lives-in-project-docs.md)
