@@ -3,7 +3,7 @@
 # 同じパッケージが複数ブロックに出てよい（既導入 skip で 2 重実行コストはほぼ無い）。
 # 引数の machine profile は chezmoi の `.profile` と同じ値を取る。work では 1Password（会社管理の
 # パスワード管理ツール想定）、Zotero（仕事環境では不要）、Parsec（会社のマシンを外から操作させない）、
-# Gemini、Antigravity、Antigravity CLI を入れない。
+# Meltype（winget 外の個人配布 IME）、Gemini、Antigravity、Antigravity CLI を入れない。
 # profile は 引数 → chezmoi の設定ファイル → 選択 の順で決める。既定値を持たせないのは、指定漏れで
 # 仕事のマシンに 1Password が入るのを防ぐため。
 # 設定ファイルが無ければ選んだ profile を書いておく。chezmoi init の promptChoiceOnce がこれを見つけ、
@@ -366,6 +366,33 @@ function Show-VbCableGuide {
     }
 }
 
+function Install-ImeStack {
+    Write-Host '==> IME'
+    Show-MeltypeGuide
+}
+
+# Meltype は winget manifest 無し。GitHub Releases のインストーラーは Meltype IME 登録時に管理者権限の確認が出るため、
+# 入っていなければ手順を示すだけにする。
+function Show-MeltypeGuide {
+    $url = 'https://github.com/yksr-melt/Meltype/releases'
+    $meltypeExe = Join-Path $env:LOCALAPPDATA 'Programs\Meltype\Meltype.exe'
+    if (Test-Path $meltypeExe) {
+        Write-Host '  - Meltype (skip)'
+        return
+    }
+    Write-Host '  Meltype は手動で導入してください'
+    Write-Host "    - $url から Meltype-<version>-setup.exe を取得して実行する"
+    Write-Host '    - Meltype IME の登録確認が出たら許可する（管理者権限）'
+    # chezmoi apply から実行された時 (CHEZMOI=1) は、利用者が画面の前にいるとは限らないので開かない。
+    if ($env:CHEZMOI -ne '1') {
+        try {
+            Start-Process $url
+        } catch {
+            Write-Warning "ブラウザを開けませんでした: $url"
+        }
+    }
+}
+
 Install-ShellStack
 Install-ModernCliStack
 Install-GitStack
@@ -385,6 +412,7 @@ Install-EditorGuiStack
 if ($MachineProfile -eq 'personal') {
     Install-ResearchStack
     Install-RemoteDesktopStack
+    Install-ImeStack
 }
 
 Write-Host '==> 完了しました'
