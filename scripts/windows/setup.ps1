@@ -368,27 +368,52 @@ function Show-VbCableGuide {
 
 function Install-ImeStack {
     Write-Host '==> IME'
-    Show-MeltypeGuide
+    Install-Meltype
 }
 
-# Meltype は winget manifest 無し。GitHub Releases のインストーラーは Meltype IME 登録時に管理者権限の確認が出るため、
-# 入っていなければ手順を示すだけにする。
-function Show-MeltypeGuide {
-    $url = 'https://github.com/yksr-melt/Meltype/releases'
+# Meltype は winget manifest 無し。GitHub Releases から最新インストーラーを取得してサイレント実行する。
+# 導入後の更新は Meltype の自動更新が担うため、既導入なら通信せず skip する。
+function Install-Meltype {
     $meltypeExe = Join-Path $env:LOCALAPPDATA 'Programs\Meltype\Meltype.exe'
     if (Test-Path $meltypeExe) {
         Write-Host '  - Meltype (skip)'
         return
     }
-    Write-Host '  Meltype は手動で導入してください'
-    Write-Host "    - $url から Meltype-<version>-setup.exe を取得して実行する"
-    Write-Host '    - Meltype IME の登録確認が出たら許可する（管理者権限）'
-    # chezmoi apply から実行された時 (CHEZMOI=1) は、利用者が画面の前にいるとは限らないので開かない。
-    if ($env:CHEZMOI -ne '1') {
-        try {
-            Start-Process $url
-        } catch {
-            Write-Warning "ブラウザを開けませんでした: $url"
+    Write-Host '  + Meltype (GitHub Releases)'
+    $headers = @{
+        'User-Agent' = 'dotfiles-setup'
+        Accept       = 'application/vnd.github+json'
+    }
+    $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/yksr-melt/Meltype/releases/latest' -Headers $headers -TimeoutSec 30
+    $asset = $release.assets | Where-Object { $_.name -match '^Meltype-[0-9A-Za-z._-]+-setup\.exe$' } | Select-Object -First 1
+    if (-not $asset) {
+        throw 'Meltype の最新リリースに setup.exe が見つかりません'
+    }
+    $downloadUrl = [string]$asset.browser_download_url
+    if ($downloadUrl -notlike 'https://github.com/yksr-melt/Meltype/releases/download/*') {
+        throw "想定外のダウンロード URL です: $downloadUrl"
+    }
+    $tempPath = Join-Path ([IO.Path]::GetTempPath()) "meltype-setup-$PID.exe"
+    try {
+        Invoke-WebRequest -Uri $downloadUrl -OutFile $tempPath -UseBasicParsing -TimeoutSec 180
+        if ($asset.PSObject.Properties['digest'] -and [string]$asset.digest -match '^sha256:([0-9a-fA-F]{64})$') {
+            $expected = $Matches[1].ToLowerInvariant()
+            $actual = (Get-FileHash -LiteralPath $tempPath -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne $expected) {
+                throw "Meltype インストーラーの SHA-256 が一致しません (expected: $expected, actual: $actual)"
+            }
+        }
+        # インストーラーが起動する Meltype は常駐し続けるため、子孫プロセスまで待つ Start-Process -Wait は使わない。
+        $process = Start-Process -FilePath $tempPath -ArgumentList @('/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -PassThru
+        # Windows PowerShell 5.1 は Handle を一度参照しないと終了後の ExitCode が $null になる。
+        $null = $process.Handle
+        $process.WaitForExit()
+        if ($process.ExitCode -ne 0) {
+            throw "Meltype インストーラーが exit code $($process.ExitCode) で終了しました"
+        }
+    } finally {
+        if (Test-Path -LiteralPath $tempPath) {
+            Remove-Item -LiteralPath $tempPath -Force -ErrorAction SilentlyContinue
         }
     }
 }
