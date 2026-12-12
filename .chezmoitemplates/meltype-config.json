@@ -5,7 +5,9 @@
 {{- $settings := list
       (list "Punctuation" "FullWidthCommaPeriod")
       (list "SpaceAroundEnglish" true)
-      (list "SpaceAroundNumbers" true) -}}
+      (list "SpaceAroundNumbers" true)
+      (list "ControlKeys" "Mac")
+      (list "CompositionTheme" "System") -}}
 
 {{- /* setValueAtPath は渡した dict を書き換えるので、比較用の元の値は別に読む。 */ -}}
 {{- $original := dict -}}
