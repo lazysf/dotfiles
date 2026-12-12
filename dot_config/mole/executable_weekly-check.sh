@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Weekly mole dry-run -> alerter 通知。「クリーンアップ」ボタンで mo clean 実行 + 結果再通知。
+# Weekly mole dry-run -> terminal-notifier 通知。「クリーンアップ」ボタンで mo clean 実行 + 結果再通知。
 # launchd (~/Library/LaunchAgents/local.mole.weekly-check.plist) から月曜 12:00 に起動。
 # mole の summary 行 ("Potential space: 5.10GB · 203 items") を期待。件数が 0 だと " · N items" は出ない。
 
@@ -50,25 +50,31 @@ if [[ -z "$parsed" || "$mo_status" -ne 0 ]]; then
     echo "$(date '+%F %T') mo clean --dry-run の結果を読めなかった (exit ${mo_status})"
     printf '%s\n' "$output"
   } >&2
-  alerter \
-    --title "$title" \
-    --subtitle "実行失敗 (exit ${mo_status})" \
-    --message "launchd ログ参照" \
-    --close-label "閉じる" \
-    --timeout 300 \
-    >/dev/null
+  terminal-notifier \
+    -title "$title" \
+    -subtitle "実行失敗 (exit ${mo_status})" \
+    -message "launchd ログ参照" \
+    >/dev/null || true
   exit 1
 fi
 
 IFS=$'\t' read -r size items <<<"$parsed"
 
-result=$(alerter \
-  --title "$title" \
-  --subtitle "解放可能 ${size}" \
-  --message "${items:-0} items" \
-  --actions "クリーンアップ" \
-  --close-label "閉じる" \
-  --timeout 300)
+notify_status=0
+result=$(terminal-notifier \
+  -title "$title" \
+  -subtitle "解放可能 ${size}" \
+  -message "${items:-0} items" \
+  -action "クリーンアップ,閉じる" \
+  -timeout 300) || notify_status=$?
+
+# terminal-notifier は -timeout 満了時に @TIMEOUT を出力して exit 6 を返す。
+if [[ "$notify_status" -eq 6 ]]; then
+  exit 0
+elif [[ "$notify_status" -ne 0 ]]; then
+  echo "$(date '+%F %T') terminal-notifier が失敗した (exit ${notify_status})" >&2
+  exit "$notify_status"
+fi
 
 [[ "$result" == "クリーンアップ" ]] || exit 0
 
@@ -76,20 +82,16 @@ clean_status=0
 mo clean </dev/null >"$LOG_DIR/weekly-clean.log" 2>&1 || clean_status=$?
 
 if [[ "$clean_status" -eq 0 ]]; then
-  alerter \
-    --title "$title" \
-    --subtitle "クリーンアップ完了" \
-    --message "解放見込み ${size}" \
-    --close-label "閉じる" \
-    --timeout 30 \
-    >/dev/null
+  terminal-notifier \
+    -title "$title" \
+    -subtitle "クリーンアップ完了" \
+    -message "解放見込み ${size}" \
+    >/dev/null || true
 else
-  alerter \
-    --title "$title" \
-    --subtitle "クリーンアップ失敗 (exit ${clean_status})" \
-    --message "${LOG_DIR}/weekly-clean.log 参照" \
-    --close-label "閉じる" \
-    --timeout 60 \
-    >/dev/null
+  terminal-notifier \
+    -title "$title" \
+    -subtitle "クリーンアップ失敗 (exit ${clean_status})" \
+    -message "${LOG_DIR}/weekly-clean.log 参照" \
+    >/dev/null || true
   exit "$clean_status"
 fi

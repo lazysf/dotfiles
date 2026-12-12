@@ -75,3 +75,4 @@
   - [0049-manage-selected-codex-config-keys.md](./adr/0049-manage-selected-codex-config-keys.md)
   - [0050-normalize-existing-adrs-once.md](./adr/0050-normalize-existing-adrs-once.md)
   - [0051-manage-selected-antigravity-config-keys.md](./adr/0051-manage-selected-antigravity-config-keys.md)
+  - [0052-migrate-mole-weekly-notification-to-terminal-notifier.md](./adr/0052-migrate-mole-weekly-notification-to-terminal-notifier.md)

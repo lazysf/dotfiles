@@ -64,37 +64,25 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 # 事前に installed list を取って skip 判定する。
 installed_formulas="$(brew list --formula -1)"
 installed_casks="$(brew list --cask -1)"
-installed_taps="$(brew tap)"
 
 install_if_missing() {
   local kind="$1" name="$2" installed="$3"
-  # tap 経由 (user/tap/name 形式) は basename で skip 判定する (brew list は basename のみ)。
-  local check="${name##*/}"
-  if grep -qx "$check" <<<"$installed"; then
-    echo "  - $check (skip)"
+  if grep -qx "$name" <<<"$installed"; then
+    echo "  - $name (skip)"
     return
   fi
   echo "  + $name"
   # 同じパッケージが後のブロックにも出るので、installed list へ足して 2 回目を skip させる。
   if [[ "$kind" == "formula" ]]; then
     brew install "$name"
-    installed_formulas+=$'\n'"$check"
+    installed_formulas+=$'\n'"$name"
   else
     brew install --cask "$name"
-    installed_casks+=$'\n'"$check"
+    installed_casks+=$'\n'"$name"
   fi
 }
 formula() { install_if_missing formula "$1" "$installed_formulas"; }
 cask()    { install_if_missing cask "$1" "$installed_casks"; }
-tap() {
-  local name="$1"
-  if grep -qx "$name" <<<"$installed_taps"; then
-    echo "  - $name (skip tap)"
-    return
-  fi
-  echo "  + tap $name"
-  brew tap "$name"
-}
 
 install_shell_stack() {
   echo "==> shell (zsh + プロンプト)"
@@ -263,8 +251,7 @@ install_gui_utility_stack() {
 install_maintenance_stack() {
   echo "==> Mac メンテナンス"
   formula mole                      # クリーンアップ / 最適化
-  tap vjeantet/tap                  # alerter 用の個人 tap。skip 判定のため brew tap の表示名で書く
-  formula vjeantet/tap/alerter      # mole 週次チェックの通知
+  formula terminal-notifier         # mole 週次チェックの通知
 }
 
 install_editor_gui_stack() {
