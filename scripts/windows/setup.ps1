@@ -341,27 +341,42 @@ function Install-RemoteDesktopStack {
     Install-WingetPackage Parsec.ParsecVDD
     # Virtual Mouse 設定が使う USB ドライバ。物理マウスが無いと Windows がカーソルを消すため。
     Install-WingetPackage Parsec.ParsecVUD
-    Show-VbCableGuide
 }
 
-# VB-CABLE (仮想オーディオデバイス) は winget manifest 無し。公式の silent 導入手段も無いので、
-# 入っていなければ手順を示すだけにする。導入には管理者権限と再起動が要る。
-function Show-VbCableGuide {
-    $url = 'https://vb-audio.com/Cable/'
-    if (Get-CimInstance Win32_SoundDevice -Filter "Name LIKE 'VB-Audio Virtual Cable%'") {
-        Write-Host '  - VB-CABLE (skip)'
+# 自動導入できない項目（VB-CABLE など）は途中のログに埋もれないよう、最後にまとめて案内する。
+function Show-ManualTasks {
+    if ($MachineProfile -ne 'personal') {
         return
     }
-    Write-Host '  VB-CABLE は手動で導入してください'
-    Write-Host "    - $url から Driver Pack の zip を取得して展開する"
-    Write-Host '    - VBCABLE_Setup_x64.exe を管理者として実行し、Install Driver を押す'
-    Write-Host '    - 再起動する'
-    # chezmoi apply から実行された時 (CHEZMOI=1) は、利用者が画面の前にいるとは限らないので開かない。
-    if ($env:CHEZMOI -ne '1') {
-        try {
-            Start-Process $url
-        } catch {
-            Write-Warning "ブラウザを開けませんでした: $url"
+    $tasks = @()
+    # VB-CABLE (仮想オーディオデバイス) は winget manifest も公式の silent 導入手段も無い。導入には管理者権限と再起動が要る。
+    if (-not (Get-CimInstance Win32_SoundDevice -Filter "Name LIKE 'VB-Audio Virtual Cable%'")) {
+        $tasks += [pscustomobject]@{
+            Name  = 'VB-CABLE'
+            Url   = 'https://vb-audio.com/Cable/'
+            Steps = @(
+                'https://vb-audio.com/Cable/ から Driver Pack の zip を取得して展開する'
+                'VBCABLE_Setup_x64.exe を管理者として実行し、Install Driver を押す'
+                '再起動する'
+            )
+        }
+    }
+    if ($tasks.Count -eq 0) {
+        return
+    }
+    Write-Host '==> 手動対応が必要'
+    foreach ($task in $tasks) {
+        Write-Host "  ! $($task.Name)"
+        foreach ($step in $task.Steps) {
+            Write-Host "    - $step"
+        }
+        # chezmoi apply から実行された時 (CHEZMOI=1) は、利用者が画面の前にいるとは限らないので開かない。
+        if ($env:CHEZMOI -ne '1' -and $task.Url) {
+            try {
+                Start-Process $task.Url
+            } catch {
+                Write-Warning "ブラウザを開けませんでした: $($task.Url)"
+            }
         }
     }
 }
@@ -439,5 +454,6 @@ if ($MachineProfile -eq 'personal') {
     Install-RemoteDesktopStack
     Install-ImeStack
 }
+Show-ManualTasks
 
 Write-Host '==> 完了しました'
