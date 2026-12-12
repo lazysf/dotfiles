@@ -1,0 +1,11 @@
+{{- if and (eq .chezmoi.os "windows") (eq .profile "personal") -}}
+@echo off
+rem meltype-config.json hash: {{ include ".chezmoitemplates/meltype-config.json" | sha256sum }}
+set "MELTYPE_EXE=%LOCALAPPDATA%\Programs\Meltype\Meltype.exe"
+if not exist "%MELTYPE_EXE%" exit /b 0
+tasklist /FI "IMAGENAME eq Meltype.exe" 2>nul | find /I "Meltype.exe" >nul
+if errorlevel 1 exit /b 0
+taskkill /IM Meltype.exe /F >nul 2>&1
+start "" "%MELTYPE_EXE%"
+exit /b 0
+{{ end -}}

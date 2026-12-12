@@ -1,0 +1,10 @@
+{{- if and (eq .chezmoi.os "darwin") (eq .profile "personal") -}}
+#!/bin/bash
+# meltype-config.json hash: {{ include ".chezmoitemplates/meltype-config.json" | sha256sum }}
+#
+# Meltype の設定テンプレートが変わったらプロセスを終了し、次のキー入力で macOS に再起動させる。
+
+set -eu
+
+pkill -x Meltype || true
+{{ end -}}

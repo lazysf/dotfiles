@@ -1,0 +1,31 @@
+{{- /*
+  Meltype 本体が SettingsVersion のマイグレーションや OS・端末固有キーを書き換えるため、
+  ファイル全体ではなく下のキーだけを管理し、他のキーは実機のまま残す。
+*/ -}}
+{{- $settings := list
+      (list "Punctuation" "FullWidthCommaPeriod")
+      (list "SpaceAroundEnglish" true)
+      (list "SpaceAroundNumbers" true) -}}
+
+{{- /* setValueAtPath は渡した dict を書き換えるので、比較用の元の値は別に読む。 */ -}}
+{{- $original := dict -}}
+{{- $config := dict -}}
+{{- if ne (trim .chezmoi.stdin) "" -}}
+{{-   $parsedOriginal := fromJson .chezmoi.stdin -}}
+{{-   if not (kindIs "map" $parsedOriginal) -}}
+{{-     fail "Meltype config.json: top-level JSON value must be an object" -}}
+{{-   end -}}
+{{-   $original = $parsedOriginal -}}
+{{-   $config = fromJson .chezmoi.stdin -}}
+{{- end -}}
+
+{{- range $settings -}}
+{{-   $config = setValueAtPath (index . 0) (index . 1) $config -}}
+{{- end -}}
+
+{{- /* 値が同じ時は手元の書式を保つ。 */ -}}
+{{- if and (ne (trim .chezmoi.stdin) "") (eq (toJson $config) (toJson $original)) -}}
+{{-   .chezmoi.stdin -}}
+{{- else -}}
+{{-   toPrettyJson "  " $config -}}
+{{- end -}}
