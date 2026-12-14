@@ -3,7 +3,7 @@
 # 同じパッケージが複数ブロックに出てよい（既導入 skip で 2 重実行コストはほぼ無い）。
 # 引数の machine profile は chezmoi の `.profile` と同じ値を取る。work では 1Password（会社管理の
 # パスワード管理ツール想定）、Zotero（仕事環境では不要）、Parsec（会社のマシンを外から操作させない）、
-# Meltype（winget 外の個人配布 IME）、Gemini、Antigravity、Antigravity CLI を入れない。
+# Gemini、Antigravity、Antigravity CLI を入れない。
 # profile は 引数 → chezmoi の設定ファイル → 選択 の順で決める。既定値を持たせないのは、指定漏れで
 # 仕事のマシンに 1Password が入るのを防ぐため。
 # 設定ファイルが無ければ選んだ profile を書いておく。chezmoi init の promptChoiceOnce がこれを見つけ、
@@ -452,8 +452,8 @@ Install-EditorGuiStack
 if ($MachineProfile -eq 'personal') {
     Install-ResearchStack
     Install-RemoteDesktopStack
-    Install-ImeStack
 }
+Install-ImeStack
 Show-ManualTasks
 
 Write-Host '==> 完了しました'

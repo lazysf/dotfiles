@@ -1,4 +1,4 @@
-{{- if and (eq .chezmoi.os "windows") (eq .profile "personal") -}}
+{{- if eq .chezmoi.os "windows" -}}
 @echo off
 rem meltype-config.json hash: {{ include ".chezmoitemplates/meltype-config.json" | sha256sum }}
 set "MELTYPE_EXE=%LOCALAPPDATA%\Programs\Meltype\Meltype.exe"

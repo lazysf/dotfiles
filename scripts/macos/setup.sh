@@ -3,8 +3,8 @@
 # 用途別 install_*_stack ブロックで「何のためか」「他に何が依存か」を表す。
 # 同じパッケージが複数ブロックに出てよい（既導入 skip で 2 重実行コストはほぼ無い）。
 # 引数の machine profile は chezmoi の `.profile` と同じ値を取る。work では 1Password（会社管理の
-# パスワード管理ツール想定）、Zotero（仕事環境では不要）、Parsec（会社のマシンを外から操作させない）、
-# Meltype（個人 tap・Apple 未公証の IME）を入れない。
+# パスワード管理ツール想定）、Zotero（仕事環境では不要）、Parsec（会社のマシンを外から操作させない）を
+# 入れない。
 # profile は 引数 → chezmoi の設定ファイル → 選択 の順で決める。既定値を持たせないのは、指定漏れで
 # 仕事のマシンに 1Password が入るのを防ぐため。
 # 設定ファイルが無ければ選んだ profile を書いておく。chezmoi init の promptChoiceOnce がこれを見つけ、
@@ -312,7 +312,7 @@ install_editor_gui_stack
 if [[ "$machine_profile" == "personal" ]]; then
   install_research_stack
   install_remote_desktop_stack
-  install_ime_stack
 fi
+install_ime_stack
 
 echo "==> 完了しました"

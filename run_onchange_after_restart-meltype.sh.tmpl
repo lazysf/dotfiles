@@ -1,4 +1,4 @@
-{{- if and (eq .chezmoi.os "darwin") (eq .profile "personal") -}}
+{{- if eq .chezmoi.os "darwin" -}}
 #!/bin/bash
 # meltype-config.json hash: {{ include ".chezmoitemplates/meltype-config.json" | sha256sum }}
 #

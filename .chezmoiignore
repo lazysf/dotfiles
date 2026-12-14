@@ -53,9 +53,3 @@ Documents
 .gemini/config/skills/git-commit/scripts/check-identifiers.sh
 Library
 {{- end }}
-
-# Personal only
-{{- if ne .profile "personal" }}
-AppData/Local/Meltype
-Library/Application Support/Meltype
-{{- end }}
