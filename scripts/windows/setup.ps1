@@ -3,7 +3,7 @@
 # 同じパッケージが複数ブロックに出てよい（既導入 skip で 2 重実行コストはほぼ無い）。
 # 引数の machine profile は chezmoi の `.profile` と同じ値を取る。work では 1Password（会社管理の
 # パスワード管理ツール想定）、Zotero（仕事環境では不要）、Parsec（会社のマシンを外から操作させない）、
-# Gemini、Antigravity、Antigravity CLI を入れない。
+# Steam（個人用途）、Gemini、Antigravity、Antigravity CLI を入れない。
 # profile は 引数 → chezmoi の設定ファイル → 選択 の順で決める。既定値を持たせないのは、指定漏れで
 # 仕事のマシンに 1Password が入るのを防ぐため。
 # 設定ファイルが無ければ選んだ profile を書いておく。chezmoi init の promptChoiceOnce がこれを見つけ、
@@ -285,7 +285,6 @@ function Install-AiStack {
         Install-WingetPackage Google.AntigravityCLI
         Install-WingetPackage Google.GeminiDesktop
     }
-    # ChatGPT デスクトップは Microsoft Store 経由で入手可能だが現状未採用。
 }
 
 # Claude Desktop はアカウントを 1 つしか保持しないため、2 つ目のアカウントは別のデータフォルダで起動する。
@@ -343,7 +342,12 @@ function Install-RemoteDesktopStack {
     Install-WingetPackage Parsec.ParsecVUD
 }
 
-# 自動導入できない項目（VB-CABLE など）は途中のログに埋もれないよう、最後にまとめて案内する。
+function Install-GamingStack {
+    Write-Host '==> ゲーム'
+    Install-WingetPackage Valve.Steam
+}
+
+# 自動導入できない項目（VB-CABLE、DLsiteNest など）は途中のログに埋もれないよう、最後にまとめて案内する。
 function Show-ManualTasks {
     if ($MachineProfile -ne 'personal') {
         return
@@ -358,6 +362,20 @@ function Show-ManualTasks {
                 'https://vb-audio.com/Cable/ から Driver Pack の zip を取得して展開する'
                 'VBCABLE_Setup_x64.exe を管理者として実行し、Install Driver を押す'
                 '再起動する'
+            )
+        }
+    }
+    # DLsiteNest は winget manifest が無い。
+    $dlsiteNestInstalled = (Test-Path 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\DLsiteNest') -or
+        (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\DLsiteNest') -or
+        (Test-Path -LiteralPath (Join-Path $env:ProgramFiles 'DLsiteNest'))
+    if (-not $dlsiteNestInstalled) {
+        $tasks += [pscustomobject]@{
+            Name  = 'DLsiteNest'
+            Url   = 'https://www.dlsite.com/home/guide/dlnest'
+            Steps = @(
+                'https://www.dlsite.com/home/guide/dlnest から Windows 版インストーラーを取得する'
+                'インストーラーを実行して導入する'
             )
         }
     }
@@ -452,6 +470,7 @@ Install-EditorGuiStack
 if ($MachineProfile -eq 'personal') {
     Install-ResearchStack
     Install-RemoteDesktopStack
+    Install-GamingStack
 }
 Install-ImeStack
 Show-ManualTasks
