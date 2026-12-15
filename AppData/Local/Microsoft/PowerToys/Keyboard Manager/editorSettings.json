@@ -1,0 +1,38 @@
+{
+  "ShortcutSettingsDictionary": {
+    "f1348aed-33b7-40d6-aeae-3764cc87de1b": {
+      "Id": "f1348aed-33b7-40d6-aeae-3764cc87de1b",
+      "Shortcut": {
+        "OriginalKeys": "260;32",
+        "TargetKeys": "260;18;32",
+        "TargetApp": "",
+        "OperationType": 0,
+        "ExactMatch": false,
+        "TargetText": "",
+        "ProgramPath": "",
+        "ProgramArgs": "",
+        "StartInDirectory": "",
+        "Elevation": 0,
+        "IfRunningAction": 0,
+        "Visibility": 0,
+        "UriToOpen": "",
+        "Condition": 0
+      },
+      "Profiles": [
+        "default"
+      ],
+      "IsActive": true
+    }
+  },
+  "ProfileDictionary": {
+    "default": [
+      "f1348aed-33b7-40d6-aeae-3764cc87de1b"
+    ]
+  },
+  "ShortcutsByOperationType": {
+    "RemapShortcut": [
+      "f1348aed-33b7-40d6-aeae-3764cc87de1b"
+    ]
+  },
+  "ActiveProfile": "default"
+}
