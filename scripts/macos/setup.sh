@@ -263,7 +263,6 @@ install_font_stack() {
 install_gui_utility_stack() {
   echo "==> GUI ユーティリティ"
   cask mos              # スクロール平滑化
-  cask raycast          # ランチャー
 }
 
 install_maintenance_stack() {
