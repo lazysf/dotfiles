@@ -318,7 +318,7 @@ function Install-FontStack {
 
 function Install-GuiUtilityStack {
     Write-Host '==> GUI ユーティリティ'
-    Install-WingetPackage 9PFXXSHC64H3 -Source msstore   # Raycast (ランチャー)。winget source に manifest 無し。
+    Install-WingetPackage Microsoft.PowerToys   # ランチャー (Command Palette) など Windows 向けユーティリティ
     # mos (macOS 専用) は Windows 非対応。
 }
 
