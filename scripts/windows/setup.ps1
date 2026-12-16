@@ -347,6 +347,11 @@ function Install-GamingStack {
     Install-WingetPackage Valve.Steam
 }
 
+function Install-PeripheralStack {
+    Write-Host '==> 周辺機器'
+    Install-WingetPackage Logitech.GHUB
+}
+
 # 自動導入できない項目（VB-CABLE、DLsiteNest など）は途中のログに埋もれないよう、最後にまとめて案内する。
 function Show-ManualTasks {
     if ($MachineProfile -ne 'personal') {
@@ -472,6 +477,7 @@ if ($MachineProfile -eq 'personal') {
     Install-RemoteDesktopStack
     Install-GamingStack
 }
+Install-PeripheralStack
 Install-ImeStack
 Show-ManualTasks
 

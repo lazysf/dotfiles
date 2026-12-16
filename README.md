@@ -58,7 +58,7 @@ chezmoi init --apply lazysf
 
 ### work のマシン
 
-git の identity は `~/.config/git/config.local` に書きます。1Password と Zotero と Parsec は入りません。Windows では Steam、Gemini、Antigravity、Antigravity CLI も入りません。
+git の identity は `~/.config/git/config.local` に書きます。1Password と Zotero と Parsec は入りません。macOS では Logicool G HUB も入りません。Windows では Steam、Gemini、Antigravity、Antigravity CLI も入りません。
 
 ### セットアップスクリプト
 
@@ -92,6 +92,7 @@ chezmoi apply
 - macOS の Terminal プロファイル: [`dot_config/terminal/Main.terminal`](dot_config/terminal/Main.terminal) は配布されますが、Terminal への import は手で行います。
 - macOS の Parsec のクライアント設定（`personal`）: Parsec が設定と同じファイルに状態値を書き込むため、`~/.parsec/config.json` は配布しません。Parsec の Settings で Window Mode を Windowed、Immersive Mode を Keyboard、Swap Command and Ctrl for MacOS を Off にします。
 - macOS の Meltype: Apple 未公証のため、初回起動時はシステム設定 > プライバシーとセキュリティの「このまま開く」で許可します。システム設定 > キーボード > テキスト入力の編集から日本語 > Meltype を追加します（一覧に出ない場合は再ログイン）。求められたらアクセシビリティ権限も許可します。
+- macOS の Logicool G HUB（`personal`）: 導入時に管理者パスワードを求められます。導入後はシステム設定 > プライバシーとセキュリティの入力監視・アクセシビリティと、システム設定 > 一般 > ログイン項目と拡張機能で許可します。
 - Windows の VB-CABLE（`personal`）: winget に無いため、<https://vb-audio.com/Cable/> から Driver Pack の zip を取得し、展開した `VBCABLE_Setup_x64.exe` を管理者として実行します。導入後に再起動します。未導入ならセットアップスクリプトが手順を表示し、このページを開きます。
 - Windows の DLsiteNest（`personal`）: winget に無いため、<https://www.dlsite.com/home/guide/dlnest> から Windows 版インストーラーを取得して導入します。未導入ならセットアップスクリプトが手順を表示し、このページを開きます。
 - Windows の Parsec の仮想ディスプレイ（`personal`）: ドライバ（`Parsec.ParsecVDD`）はセットアップスクリプトが入れます。物理ディスプレイが無い時に仮想ディスプレイを使うには、Parsec の Settings > Host で Fallback To Virtual Display をオンにします。無料プランで使えるのはこの 1 枚だけです。
