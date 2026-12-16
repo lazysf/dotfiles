@@ -144,8 +144,7 @@ if ((Get-Command ghq -ErrorAction SilentlyContinue) -and (Get-Command fzf -Error
 # -----------------------------
 function mkproj {
   if ($args.Count -ne 1 -or [string]::IsNullOrWhiteSpace([string]$args[0])) {
-    Write-Error "Usage: mkproj <name|path>"
-    return
+    throw "Usage: mkproj <name|path>"
   }
 
   $Target = [string]$args[0]
@@ -160,26 +159,22 @@ function mkproj {
     $raw = $raw.TrimEnd('\', '/')
   }
 
-  if ([string]::IsNullOrWhiteSpace($raw) -or $raw -eq "." -or $raw -eq ".." -or $raw -eq "~" -or $raw -match '^[\\/]+$' -or $raw -match '^[A-Za-z]:[\\/]*$') {
-    Write-Error "mkproj: invalid target: $Target"
-    return
+  if ([string]::IsNullOrWhiteSpace($raw) -or $raw -eq "." -or $raw -eq ".." -or $raw -eq "~" -or $raw -match '^[\\/]+$' -or $raw -match '^[A-Za-z]:[\\/]*$' -or $raw -match '^[A-Za-z]:(?![\\/])') {
+    throw "mkproj: invalid target: $Target"
   }
 
   $isPath = ($raw.IndexOfAny([char[]]@('\', '/')) -ge 0) -or [System.IO.Path]::IsPathRooted($raw)
   if (-not $isPath -and $raw.StartsWith("-")) {
-    Write-Error "mkproj: target name cannot start with '-' (use .\$raw for explicit path)"
-    return
+    throw "mkproj: target name cannot start with '-' (use .\$raw for explicit path)"
   }
 
   if ((Get-Location).Provider.Name -ne "FileSystem") {
-    Write-Error "mkproj: current location must be a FileSystem path."
-    return
+    throw "mkproj: current location must be a FileSystem path."
   }
 
-  $leafCheck = Split-Path -Path $raw -Leaf
+  $leafCheck = ($raw -split '[\\/]')[-1]
   if ([string]::IsNullOrWhiteSpace($leafCheck) -or $leafCheck -eq "." -or $leafCheck -eq "..") {
-    Write-Error "mkproj: invalid project name in target: $Target"
-    return
+    throw "mkproj: invalid project name in target: $Target"
   }
 
   $rawDest = if ($isPath) {
@@ -188,23 +183,30 @@ function mkproj {
     [System.IO.Path]::Combine($HOME, "projects", $raw)
   }
 
-  $dest = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($rawDest)
+  $provider = $null
+  $drive = $null
+  try {
+    $dest = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($rawDest, [ref]$provider, [ref]$drive)
+  } catch {
+    throw "mkproj: invalid target path: $Target ($($_.Exception.Message))"
+  }
+  if ($null -eq $provider -or $provider.Name -ne "FileSystem") {
+    throw "mkproj: target must be a FileSystem path: $Target"
+  }
+
   $projectName = [System.IO.Path]::GetFileName($dest.TrimEnd('\', '/'))
   if ([string]::IsNullOrWhiteSpace($projectName) -or $projectName -eq "." -or $projectName -eq "..") {
-    Write-Error "mkproj: invalid project name in target: $Target"
-    return
+    throw "mkproj: invalid project name in target: $Target"
   }
 
   $configHome = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { [System.IO.Path]::Combine($HOME, ".config") }
   $templateDir = [System.IO.Path]::Combine($configHome, "project-templates", "base")
   if (-not [System.IO.Directory]::Exists($templateDir)) {
-    Write-Error "mkproj: template directory not found: $templateDir"
-    return
+    throw "mkproj: template directory not found: $templateDir"
   }
 
   if ((Test-Path -LiteralPath $dest) -or [System.IO.File]::Exists($dest) -or [System.IO.Directory]::Exists($dest)) {
-    Write-Error "mkproj: destination already exists: $dest"
-    return
+    throw "mkproj: destination already exists: $dest"
   }
 
   $created = $false
@@ -240,8 +242,7 @@ function mkproj {
     if ($created -and [System.IO.Directory]::Exists($dest)) {
       Remove-Item -LiteralPath $dest -Recurse -Force -ErrorAction SilentlyContinue
     }
-    Write-Error "mkproj: failed to initialize project: $($_.Exception.Message)"
-    return
+    throw "mkproj: failed to initialize project: $($_.Exception.Message)"
   }
 
   Set-Location -LiteralPath $dest
