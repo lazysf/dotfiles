@@ -143,38 +143,39 @@ if ((Get-Command ghq -ErrorAction SilentlyContinue) -and (Get-Command fzf -Error
 # Project template
 # -----------------------------
 function mkproj {
-  if ($args.Count -ne 1 -or [string]::IsNullOrWhiteSpace([string]$args[0])) {
-    throw "Usage: mkproj <name|path>"
-  }
-
-  $Target = [string]$args[0]
-
-  if ($Target -ceq "-h" -or $Target -ceq "--help") {
-    Write-Output "Usage: mkproj <name|path>"
+  $usage = "Usage: mkproj [--no-git] <name|path>"
+  if ($args.Count -eq 1 -and ([string]$args[0] -ceq "-h" -or [string]$args[0] -ceq "--help")) {
+    Write-Output $usage
     return
   }
 
-  $raw = $Target
-  if ($raw -notmatch '^[\\/]+$' -and $raw -notmatch '^[A-Za-z]:[\\/]+$') {
-    $raw = $raw.TrimEnd('\', '/')
+  $initGit = $true
+  $Target = $null
+  foreach ($arg in $args) {
+    $argStr = [string]$arg
+    if ($argStr -ceq "--no-git") {
+      $initGit = $false
+    } else {
+      if ($null -ne $Target -or [string]::IsNullOrWhiteSpace($argStr)) {
+        throw $usage
+      }
+      $Target = $argStr
+    }
   }
 
-  if ([string]::IsNullOrWhiteSpace($raw) -or $raw -eq "." -or $raw -eq ".." -or $raw -eq "~" -or $raw -match '^[\\/]+$' -or $raw -match '^[A-Za-z]:[\\/]*$' -or $raw -match '^[A-Za-z]:(?![\\/])') {
+  if ($null -eq $Target) {
+    throw $usage
+  }
+
+  $raw = $Target.TrimEnd('\', '/')
+  $leafCheck = ($raw -split '[\\/]')[-1]
+  if ([string]::IsNullOrWhiteSpace($raw) -or $raw -eq "~" -or $raw -match '^[A-Za-z]:(?![\\/])' -or [string]::IsNullOrWhiteSpace($leafCheck) -or $leafCheck -eq "." -or $leafCheck -eq "..") {
     throw "mkproj: invalid target: $Target"
   }
 
   $isPath = ($raw.IndexOfAny([char[]]@('\', '/')) -ge 0) -or [System.IO.Path]::IsPathRooted($raw)
   if (-not $isPath -and $raw.StartsWith("-")) {
     throw "mkproj: target name cannot start with '-' (use .\$raw for explicit path)"
-  }
-
-  if ((Get-Location).Provider.Name -ne "FileSystem") {
-    throw "mkproj: current location must be a FileSystem path."
-  }
-
-  $leafCheck = ($raw -split '[\\/]')[-1]
-  if ([string]::IsNullOrWhiteSpace($leafCheck) -or $leafCheck -eq "." -or $leafCheck -eq "..") {
-    throw "mkproj: invalid project name in target: $Target"
   }
 
   $rawDest = if ($isPath) {
@@ -195,7 +196,7 @@ function mkproj {
   }
 
   $projectName = [System.IO.Path]::GetFileName($dest.TrimEnd('\', '/'))
-  if ([string]::IsNullOrWhiteSpace($projectName) -or $projectName -eq "." -or $projectName -eq "..") {
+  if ([string]::IsNullOrWhiteSpace($projectName)) {
     throw "mkproj: invalid project name in target: $Target"
   }
 
@@ -205,7 +206,7 @@ function mkproj {
     throw "mkproj: template directory not found: $templateDir"
   }
 
-  if ((Test-Path -LiteralPath $dest) -or [System.IO.File]::Exists($dest) -or [System.IO.Directory]::Exists($dest)) {
+  if (Test-Path -LiteralPath $dest) {
     throw "mkproj: destination already exists: $dest"
   }
 
@@ -230,7 +231,7 @@ function mkproj {
     }
 
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-    foreach ($relFile in @("README.md", (Join-Path "docs" "spec.md"))) {
+    foreach ($relFile in @("README.md", "docs\spec.md")) {
       $filePath = [System.IO.Path]::Combine($dest, $relFile)
       if ([System.IO.File]::Exists($filePath)) {
         $content = [System.IO.File]::ReadAllText($filePath, $utf8NoBom)
@@ -243,6 +244,53 @@ function mkproj {
       Remove-Item -LiteralPath $dest -Recurse -Force -ErrorAction SilentlyContinue
     }
     throw "mkproj: failed to initialize project: $($_.Exception.Message)"
+  }
+
+  if ($initGit) {
+    $git = Get-Command -Name git -CommandType Application -ErrorAction SilentlyContinue
+    if (-not $git) {
+      Write-Warning "mkproj: git not found; skipped git init and initial commits."
+    } else {
+      & {
+        $ErrorActionPreference = "Continue"
+        $PSNativeCommandUseErrorActionPreference = $false
+        try {
+          & $git.Source -C $dest init
+          if ($LASTEXITCODE -ne 0) {
+            Write-Warning "mkproj: git init failed; created directory without git repository."
+            return
+          }
+
+          & $git.Source -C $dest commit --allow-empty -m "Initial commit"
+          if ($LASTEXITCODE -ne 0) {
+            Write-Warning 'mkproj: initial empty commit failed; run git commit --allow-empty -m "Initial commit" manually.'
+            return
+          }
+
+          & $git.Source -C $dest add -A
+          if ($LASTEXITCODE -ne 0) {
+            Write-Warning "mkproj: git add failed; stage and commit template files manually."
+            return
+          }
+
+          & $git.Source -C $dest diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
+            return
+          }
+          if ($LASTEXITCODE -ne 1) {
+            Write-Warning "mkproj: failed to check staged template files; commit manually."
+            return
+          }
+
+          & $git.Source -C $dest commit -m "chore: add base project template"
+          if ($LASTEXITCODE -ne 0) {
+            Write-Warning 'mkproj: template commit failed; run git commit -m "chore: add base project template" manually.'
+          }
+        } catch {
+          Write-Warning "mkproj: git initialization failed: $($_.Exception.Message)"
+        }
+      }
+    }
   }
 
   Set-Location -LiteralPath $dest

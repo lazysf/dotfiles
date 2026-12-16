@@ -47,23 +47,43 @@ fi
 function mkproj() {
 	emulate -L zsh
 
+	local usage="Usage: mkproj [--no-git] <name|path>"
 	if [[ $# -eq 1 && ( "$1" == "-h" || "$1" == "--help" ) ]]; then
-		print "Usage: mkproj <name|path>"
+		print "$usage"
 		return 0
 	fi
 
-	if [[ $# -ne 1 || -z "$1" ]]; then
-		print -u2 "Usage: mkproj <name|path>"
+	local init_git=1
+	local raw=""
+	local arg
+	for arg in "$@"; do
+		case "$arg" in
+			--no-git)
+				init_git=0
+				;;
+			*)
+				if [[ -n "$raw" || -z "$arg" ]]; then
+					print -u2 "$usage"
+					return 1
+				fi
+				raw="$arg"
+				;;
+		esac
+	done
+
+	if [[ -z "$raw" ]]; then
+		print -u2 "$usage"
 		return 1
 	fi
 
-	local raw="$1"
+	local orig_target="$raw"
 	while [[ "$raw" == */ && "$raw" != "/" ]]; do
 		raw="${raw%/}"
 	done
 
-	if [[ -z "$raw" || "$raw" == "/" || "$raw" == "." || "$raw" == ".." || "$raw" == "~" ]]; then
-		print -u2 "mkproj: invalid target: $1"
+	local raw_leaf="${raw:t}"
+	if [[ -z "$raw" || "$raw" == "~" || -z "$raw_leaf" || "$raw_leaf" == "." || "$raw_leaf" == ".." ]]; then
+		print -u2 "mkproj: invalid target: $orig_target"
 		return 1
 	fi
 
@@ -80,16 +100,10 @@ function mkproj() {
 		dest="${HOME}/projects/${raw}"
 	fi
 
-	local raw_leaf="${raw:t}"
-	if [[ -z "$raw_leaf" || "$raw_leaf" == "." || "$raw_leaf" == ".." ]]; then
-		print -u2 "mkproj: invalid project name in target: $1"
-		return 1
-	fi
-
 	dest="${dest:a}"
 	local project_name="${dest:t}"
-	if [[ "$dest" == "/" || -z "$project_name" || "$project_name" == "." || "$project_name" == ".." ]]; then
-		print -u2 "mkproj: invalid project name in target: $1"
+	if [[ -z "$project_name" ]]; then
+		print -u2 "mkproj: invalid project name in target: $orig_target"
 		return 1
 	fi
 
@@ -122,6 +136,28 @@ function mkproj() {
 			fi
 		fi
 	done
+
+	if [[ $init_git -eq 1 ]]; then
+		if ! command -v git >/dev/null 2>&1; then
+			print -u2 "mkproj: warning: git not found; skipped git init and initial commits"
+		elif ! command git -C "$dest" init; then
+			print -u2 "mkproj: warning: git init failed; created directory without git repository"
+		elif ! command git -C "$dest" commit --allow-empty -m "Initial commit"; then
+			print -u2 "mkproj: warning: initial empty commit failed; run 'git commit --allow-empty -m \"Initial commit\"' manually"
+		elif ! command git -C "$dest" add -A; then
+			print -u2 "mkproj: warning: git add failed; stage and commit template files manually"
+		else
+			local diff_status=0
+			command git -C "$dest" diff --cached --quiet || diff_status=$?
+			if [[ $diff_status -eq 1 ]]; then
+				if ! command git -C "$dest" commit -m "chore: add base project template"; then
+					print -u2 "mkproj: warning: template commit failed; run 'git commit -m \"chore: add base project template\"' manually"
+				fi
+			elif [[ $diff_status -ne 0 ]]; then
+				print -u2 "mkproj: warning: failed to check staged template files; commit manually"
+			fi
+		fi
+	fi
 
 	builtin cd -- "$dest"
 }
