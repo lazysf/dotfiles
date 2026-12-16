@@ -143,17 +143,12 @@ if ((Get-Command ghq -ErrorAction SilentlyContinue) -and (Get-Command fzf -Error
 # Project template
 # -----------------------------
 function mkproj {
-  param(
-    [Parameter(Position = 0)]
-    [string]$Target,
-    [Parameter(ValueFromRemainingArguments = $true)]
-    [string[]]$ExtraArgs
-  )
-
-  if ($null -ne $ExtraArgs -or [string]::IsNullOrWhiteSpace($Target)) {
-    [Console]::Error.WriteLine("Usage: mkproj <name|path>")
+  if ($args.Count -ne 1 -or [string]::IsNullOrWhiteSpace([string]$args[0])) {
+    Write-Error "Usage: mkproj <name|path>"
     return
   }
+
+  $Target = [string]$args[0]
 
   if ($Target -ceq "-h" -or $Target -ceq "--help") {
     Write-Output "Usage: mkproj <name|path>"

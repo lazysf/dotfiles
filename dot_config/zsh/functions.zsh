@@ -80,8 +80,15 @@ function mkproj() {
 		dest="${HOME}/projects/${raw}"
 	fi
 
+	local raw_leaf="${raw:t}"
+	if [[ -z "$raw_leaf" || "$raw_leaf" == "." || "$raw_leaf" == ".." ]]; then
+		print -u2 "mkproj: invalid project name in target: $1"
+		return 1
+	fi
+
+	dest="${dest:a}"
 	local project_name="${dest:t}"
-	if [[ -z "$project_name" || "$project_name" == "." || "$project_name" == ".." ]]; then
+	if [[ "$dest" == "/" || -z "$project_name" || "$project_name" == "." || "$project_name" == ".." ]]; then
 		print -u2 "mkproj: invalid project name in target: $1"
 		return 1
 	fi
@@ -97,7 +104,7 @@ function mkproj() {
 		return 1
 	fi
 
-	if ! command mkdir -p -- "$dest"; then
+	if ! command mkdir -p -- "${dest:h}" || ! command mkdir -- "$dest"; then
 		return 1
 	fi
 
