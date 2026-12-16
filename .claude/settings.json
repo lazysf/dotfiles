@@ -1,5 +1,6 @@
 {
   "claudeMdExcludes": [
-    "**/dot_claude/CLAUDE.md"
+    "**/dot_claude/CLAUDE.md",
+    "**/dot_config/project-templates/**"
   ]
 }

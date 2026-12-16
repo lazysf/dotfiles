@@ -40,3 +40,81 @@ if command -v ghq >/dev/null 2>&1 && command -v fzf >/dev/null 2>&1; then
 		fi
 	}
 fi
+
+# -----------------------------------------
+# Project template
+# -----------------------------------------
+function mkproj() {
+	emulate -L zsh
+
+	if [[ $# -eq 1 && ( "$1" == "-h" || "$1" == "--help" ) ]]; then
+		print "Usage: mkproj <name|path>"
+		return 0
+	fi
+
+	if [[ $# -ne 1 || -z "$1" ]]; then
+		print -u2 "Usage: mkproj <name|path>"
+		return 1
+	fi
+
+	local raw="$1"
+	while [[ "$raw" == */ && "$raw" != "/" ]]; do
+		raw="${raw%/}"
+	done
+
+	if [[ -z "$raw" || "$raw" == "/" || "$raw" == "." || "$raw" == ".." || "$raw" == "~" ]]; then
+		print -u2 "mkproj: invalid target: $1"
+		return 1
+	fi
+
+	local dest
+	if [[ "$raw" == "~/"* ]]; then
+		dest="${HOME}/${raw#\~/}"
+	elif [[ "$raw" == */* ]]; then
+		dest="$raw"
+	else
+		if [[ "$raw" == -* ]]; then
+			print -u2 "mkproj: target name cannot start with '-' (use ./$raw for explicit path)"
+			return 1
+		fi
+		dest="${HOME}/projects/${raw}"
+	fi
+
+	local project_name="${dest:t}"
+	if [[ -z "$project_name" || "$project_name" == "." || "$project_name" == ".." ]]; then
+		print -u2 "mkproj: invalid project name in target: $1"
+		return 1
+	fi
+
+	local template_dir="${XDG_CONFIG_HOME:-${HOME}/.config}/project-templates/base"
+	if [[ ! -d "$template_dir" ]]; then
+		print -u2 "mkproj: template directory not found: $template_dir"
+		return 1
+	fi
+
+	if [[ -e "$dest" || -L "$dest" ]]; then
+		print -u2 "mkproj: destination already exists: $dest"
+		return 1
+	fi
+
+	if ! command mkdir -p -- "$dest"; then
+		return 1
+	fi
+
+	local file content
+	if ! command cp -R -- "${template_dir}/." "$dest"; then
+		command rm -rf -- "$dest"
+		return 1
+	fi
+
+	for file in "${dest}/README.md" "${dest}/docs/spec.md"; do
+		if [[ -f "$file" ]]; then
+			if ! content="$(<"$file")" || ! printf '%s\n' "${content//\{\{PROJECT_NAME\}\}/${project_name}}" >| "$file"; then
+				command rm -rf -- "$dest"
+				return 1
+			fi
+		fi
+	done
+
+	builtin cd -- "$dest"
+}

@@ -1,0 +1,24 @@
+# OS
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# Secrets & environment
+.env
+.env.*
+!.env.example
+secrets/
+
+# Logs & temporary files
+*.log
+tmp/
+.cache/

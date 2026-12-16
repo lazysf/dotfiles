@@ -121,6 +121,7 @@ launchctl bootout "gui/$(id -u)/local.mole.weekly-check"
 - [`dot_claude/`](dot_claude/): `~/.claude/` へ配布する Claude Code の設定、hook、skills、mod。
 - [`dot_codex/`](dot_codex/): `~/.codex/` へ配布する Codex の設定。`config.toml` はファイルごとには配布せず、決めたキーだけを上書きします。
 - [`dot_gemini/`](dot_gemini/): `~/.gemini/config/` へ配布する Antigravity の設定と skills。`config.json` はファイルごとには配布せず、決めたキーだけを上書きします。
+- [`dot_config/project-templates/base/`](dot_config/project-templates/base/): `~/.config/project-templates/base/` へ配布する個人開発プロジェクトの共通雛形。zsh と PowerShell の `mkproj` 関数で展開します。
 - [`.chezmoitemplates/meltype-config.json`](.chezmoitemplates/meltype-config.json): macOS と Windows へ配布する Meltype の `config.json` 設定。ファイルごとには配布せず、決めたキーだけを上書きし、変更時は Meltype を再起動します。
 - [`AppData/Local/Microsoft/PowerToys/`](AppData/Local/Microsoft/PowerToys/)・[`AppData/Local/Packages/Microsoft.CommandPalette_8wekyb3d8bbwe/LocalState/`](AppData/Local/Packages/Microsoft.CommandPalette_8wekyb3d8bbwe/LocalState/): Windows へ配布する PowerToys（本体・Keyboard Manager・Command Palette）の設定。各 `settings.json` は決めたキーだけを上書きし、変更時は PowerToys を再起動します。
 - [`scripts/`](scripts/): セットアップスクリプトと、commit 時の hook が呼ぶスクリプト。chezmoi は配布しません。

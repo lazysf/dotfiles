@@ -138,3 +138,116 @@ if ((Get-Command ghq -ErrorAction SilentlyContinue) -and (Get-Command fzf -Error
     }
   }
 }
+
+# -----------------------------
+# Project template
+# -----------------------------
+function mkproj {
+  param(
+    [Parameter(Position = 0)]
+    [string]$Target,
+    [Parameter(ValueFromRemainingArguments = $true)]
+    [string[]]$ExtraArgs
+  )
+
+  if ($null -ne $ExtraArgs -or [string]::IsNullOrWhiteSpace($Target)) {
+    [Console]::Error.WriteLine("Usage: mkproj <name|path>")
+    return
+  }
+
+  if ($Target -ceq "-h" -or $Target -ceq "--help") {
+    Write-Output "Usage: mkproj <name|path>"
+    return
+  }
+
+  $raw = $Target
+  if ($raw -notmatch '^[\\/]+$' -and $raw -notmatch '^[A-Za-z]:[\\/]+$') {
+    $raw = $raw.TrimEnd('\', '/')
+  }
+
+  if ([string]::IsNullOrWhiteSpace($raw) -or $raw -eq "." -or $raw -eq ".." -or $raw -eq "~" -or $raw -match '^[\\/]+$' -or $raw -match '^[A-Za-z]:[\\/]*$') {
+    Write-Error "mkproj: invalid target: $Target"
+    return
+  }
+
+  $isPath = ($raw.IndexOfAny([char[]]@('\', '/')) -ge 0) -or [System.IO.Path]::IsPathRooted($raw)
+  if (-not $isPath -and $raw.StartsWith("-")) {
+    Write-Error "mkproj: target name cannot start with '-' (use .\$raw for explicit path)"
+    return
+  }
+
+  if ((Get-Location).Provider.Name -ne "FileSystem") {
+    Write-Error "mkproj: current location must be a FileSystem path."
+    return
+  }
+
+  $leafCheck = Split-Path -Path $raw -Leaf
+  if ([string]::IsNullOrWhiteSpace($leafCheck) -or $leafCheck -eq "." -or $leafCheck -eq "..") {
+    Write-Error "mkproj: invalid project name in target: $Target"
+    return
+  }
+
+  $rawDest = if ($isPath) {
+    $raw
+  } else {
+    [System.IO.Path]::Combine($HOME, "projects", $raw)
+  }
+
+  $dest = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($rawDest)
+  $projectName = [System.IO.Path]::GetFileName($dest.TrimEnd('\', '/'))
+  if ([string]::IsNullOrWhiteSpace($projectName) -or $projectName -eq "." -or $projectName -eq "..") {
+    Write-Error "mkproj: invalid project name in target: $Target"
+    return
+  }
+
+  $configHome = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { [System.IO.Path]::Combine($HOME, ".config") }
+  $templateDir = [System.IO.Path]::Combine($configHome, "project-templates", "base")
+  if (-not [System.IO.Directory]::Exists($templateDir)) {
+    Write-Error "mkproj: template directory not found: $templateDir"
+    return
+  }
+
+  if ((Test-Path -LiteralPath $dest) -or [System.IO.File]::Exists($dest) -or [System.IO.Directory]::Exists($dest)) {
+    Write-Error "mkproj: destination already exists: $dest"
+    return
+  }
+
+  $created = $false
+  try {
+    $null = [System.IO.Directory]::CreateDirectory($dest)
+    $created = $true
+
+    $templateRoot = [System.IO.Path]::GetFullPath($templateDir).TrimEnd('\', '/')
+    foreach ($item in (Get-ChildItem -LiteralPath $templateRoot -Recurse -Force -ErrorAction Stop)) {
+      $rel = $item.FullName.Substring($templateRoot.Length).TrimStart('\', '/')
+      $targetPath = [System.IO.Path]::Combine($dest, $rel)
+      if ($item.PSIsContainer) {
+        $null = [System.IO.Directory]::CreateDirectory($targetPath)
+      } else {
+        $parentDir = [System.IO.Path]::GetDirectoryName($targetPath)
+        if ($parentDir) {
+          $null = [System.IO.Directory]::CreateDirectory($parentDir)
+        }
+        [System.IO.File]::Copy($item.FullName, $targetPath, $false)
+      }
+    }
+
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    foreach ($relFile in @("README.md", (Join-Path "docs" "spec.md"))) {
+      $filePath = [System.IO.Path]::Combine($dest, $relFile)
+      if ([System.IO.File]::Exists($filePath)) {
+        $content = [System.IO.File]::ReadAllText($filePath, $utf8NoBom)
+        $updated = $content.Replace("{{PROJECT_NAME}}", $projectName)
+        [System.IO.File]::WriteAllText($filePath, $updated, $utf8NoBom)
+      }
+    }
+  } catch {
+    if ($created -and [System.IO.Directory]::Exists($dest)) {
+      Remove-Item -LiteralPath $dest -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    Write-Error "mkproj: failed to initialize project: $($_.Exception.Message)"
+    return
+  }
+
+  Set-Location -LiteralPath $dest
+}
