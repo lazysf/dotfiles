@@ -6,8 +6,9 @@
       (list "Punctuation" "FullWidthCommaPeriod")
       (list "SpaceAroundEnglish" true)
       (list "SpaceAroundNumbers" true)
-      (list "ControlKeys" "Mac")
-      (list "CompositionTheme" "System") -}}
+      (list "ControlKeys" "Standard")
+      (list "CompositionTheme" "System")
+      (list "SmoothCaret" true) -}}
 
 {{- /* setValueAtPath は渡した dict を書き換えるので、比較用の元の値は別に読む。 */ -}}
 {{- $original := dict -}}
