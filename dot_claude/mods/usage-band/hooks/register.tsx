@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { Register } from 'claude-code'
+import type { Register, SessionContextUsage } from 'claude-code'
 
 import type { UsageWindow } from '../types'
 
@@ -34,20 +34,53 @@ const formatRemaining = (minutes: number): string => {
   return `リセットまで ${minutes}m`
 }
 
+// Measure against the resolved auto-compact window when available, rather than the model's full window.
+const contextPercentOf = (context: SessionContextUsage): number | null => {
+  const { tokens, breakdown, percent } = context
+  if (tokens === undefined) return percent ?? null
+  const denominator = breakdown?.rawMaxTokens
+  if (denominator !== undefined && denominator > 0) {
+    return Math.max(0, Math.floor((tokens * 100) / denominator))
+  }
+  return percent ?? null
+}
+
 export const register: Register = on => {
+  let contextGeneration = 0
+
   on('session.start', async ($, e, next) => {
     const result = await next(e)
-    const { rateLimits, context } = await $.session.usage()
+    const gen = ++contextGeneration
+    const { rateLimits, context } = await $.session.usage({ breakdown: 'summary' })
     await update($, windows, () => rateLimits)
-    await update($, contextPercent, () => context.percent ?? null)
+    const nextPercent = contextPercentOf(context)
+    await update($, contextPercent, current => (gen === contextGeneration ? nextPercent : current))
     $.clock.every(REDRAW_MS, () => $.ui.invalidate('ui.render'))
     return result
   })
 
   on('session.measure', async ($, e, next) => {
+    const result = await next(e)
     await update($, windows, () => e.rateLimits)
-    await update($, contextPercent, () => e.context.percent ?? null)
-    return next(e)
+    const gen = ++contextGeneration
+    const nextPercent =
+      e.context.tokens === undefined
+        ? (e.context.percent ?? null)
+        : contextPercentOf({
+            ...e.context,
+            breakdown: (await $.session.usage({ breakdown: 'summary' })).context.breakdown,
+          })
+    await update($, contextPercent, current => (gen === contextGeneration ? nextPercent : current))
+    return result
+  })
+
+  on('command.run', { command: 'autocompact' }, async ($, e, next) => {
+    const result = await next(e)
+    const gen = ++contextGeneration
+    const { context } = await $.session.usage({ breakdown: 'summary' })
+    const nextPercent = contextPercentOf(context)
+    await update($, contextPercent, current => (gen === contextGeneration ? nextPercent : current))
+    return result
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
