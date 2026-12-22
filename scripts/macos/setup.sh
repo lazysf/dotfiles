@@ -4,7 +4,7 @@
 # 同じパッケージが複数ブロックに出てよい（既導入 skip で 2 重実行コストはほぼ無い）。
 # 引数の machine profile は chezmoi の `.profile` と同じ値を取る。work では 1Password（会社管理の
 # パスワード管理ツール想定）、Zotero（仕事環境では不要）、Parsec（会社のマシンを外から操作させない）、
-# Logicool G HUB（個人用デバイス管理）を入れない。
+# Logicool G HUB（個人用デバイス管理）、SolidCraft（個人用の 3D CAD）を入れない。
 # profile は 引数 → chezmoi の設定ファイル → 選択 の順で決める。既定値を持たせないのは、指定漏れで
 # 仕事のマシンに 1Password が入るのを防ぐため。
 # 設定ファイルが無ければ選んだ profile を書いておく。chezmoi init の promptChoiceOnce がこれを見つけ、
@@ -291,6 +291,12 @@ install_peripheral_stack() {
   cask logitech-g-hub
 }
 
+install_cad_stack() {
+  echo "==> 3D CAD"
+  tap tangency-labs/tap
+  cask tangency-labs/tap/solidcraft
+}
+
 install_ime_stack() {
   echo "==> IME"
   tap yksr-melt/meltype https://github.com/yksr-melt/Meltype.git  # homebrew- 接頭辞が無いリポジトリのため URL を渡す。skip 判定は小文字の表示名
@@ -317,6 +323,7 @@ if [[ "$machine_profile" == "personal" ]]; then
   install_research_stack
   install_remote_desktop_stack
   install_peripheral_stack
+  install_cad_stack
 fi
 install_ime_stack
 

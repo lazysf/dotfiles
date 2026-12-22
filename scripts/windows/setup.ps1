@@ -3,7 +3,7 @@
 # 同じパッケージが複数ブロックに出てよい（既導入 skip で 2 重実行コストはほぼ無い）。
 # 引数の machine profile は chezmoi の `.profile` と同じ値を取る。work では 1Password（会社管理の
 # パスワード管理ツール想定）、Zotero（仕事環境では不要）、Parsec（会社のマシンを外から操作させない）、
-# Steam（個人用途）、Gemini、Antigravity、Antigravity CLI を入れない。
+# Steam（個人用途）、SolidCraft（個人用の 3D CAD）、Gemini、Antigravity、Antigravity CLI を入れない。
 # profile は 引数 → chezmoi の設定ファイル → 選択 の順で決める。既定値を持たせないのは、指定漏れで
 # 仕事のマシンに 1Password が入るのを防ぐため。
 # 設定ファイルが無ければ選んだ profile を書いておく。chezmoi init の promptChoiceOnce がこれを見つけ、
@@ -347,6 +347,11 @@ function Install-GamingStack {
     Install-WingetPackage Valve.Steam
 }
 
+function Install-CadStack {
+    Write-Host '==> 3D CAD'
+    Install-WingetPackage bherbruck.SolidCraft
+}
+
 function Install-PeripheralStack {
     Write-Host '==> 周辺機器'
     Install-WingetPackage Logitech.GHUB
@@ -476,6 +481,7 @@ if ($MachineProfile -eq 'personal') {
     Install-ResearchStack
     Install-RemoteDesktopStack
     Install-GamingStack
+    Install-CadStack
 }
 Install-PeripheralStack
 Install-ImeStack
