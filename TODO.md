@@ -1,6 +1,6 @@
 # 残タスク
 
-- Date: 2026-12-15
+- Date: 2026-12-22
 
 着手を保留した項目を、記載日と見つけた時の作業が分かるように並べる。
 
@@ -34,3 +34,11 @@
 どれも急がない。surface に触れる項目は、着手する時に `AGENTS.md` の「surface を直す時」の確認を通す。
 
 - [ ] **契約の優先の明記が効いたかを確かめる**。2026-11-13 に、harness が shell を勧めても Read / Edit / Write を優先すると契約へ明記した。apply 後の auto mode の session の記録で、`cat`、`sed -n`、heredoc でのファイルの読み書きが減ったかを数える。減っていなければ、PreToolUse hook で止めるかを判断する（`docs/notes/claude-md-design.md` の「tool の使い分けを契約に置く理由」）。2026-11-14 時点で、この repo の mac の session では、契約を変えた commit `4b87314` の前（11-08 以降の 9 本）は Bash 403 回のうち読み取り 57、書き込み 55。後（4 本）は Bash 74 回のうち読み取り 9、書き込み 1。再開した session に写った呼び出しは、最初の session でだけ数えた。
+
+## 自作キーボード向け PCB 設計ツールチェーン
+
+- 記載: 2026-12-22（SolidCraft 導入後に、AI エージェント経由の PCB 設計ツールを検討）
+
+- [ ] **PCB 設計ツールチェーンの選定と setup スクリプトへの追加**。キーボードの仕様（キー数、分割か一体か、有線か無線か）を決めたうえで、KiCad・Ergogen・Freerouting・tscircuit・atopile のうち導入する構成を選び、個人用 setup スクリプト（`scripts/macos/setup.sh`、`scripts/windows/setup.ps1`）へ追加するかを判断する。
+  - 完了の条件: 採用する構成を決め、setup スクリプトへの追加（または見送り）を完了する。
+  - 関連: [`docs/notes/keyboard-pcb-toolchain-evaluation.md`](docs/notes/keyboard-pcb-toolchain-evaluation.md)

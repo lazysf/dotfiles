@@ -8,6 +8,7 @@
     - [lint-and-pre-commit-execution.md](./notes/lint-and-pre-commit-execution.md): rumdl / tombi の手動と commit 時の 2 経路、rumdl の rule の選び方、prek による実行、commit message と `.ps1` の BOM の検査の実測
     - [claude-desktop-multi-account.md](./notes/claude-desktop-multi-account.md): Claude Desktop の 2 つ目のアカウントを `--user-data-dir` で起動する構成と、`~/.claude/` を共有する時の注意
     - [git-signature-verification-design.md](./notes/git-signature-verification-design.md): 手元で commit の署名を検証する構成の理由と、allowed_signers の形式の実測、GitHub 側で署名を必須にする ruleset の管理方法
+    - [keyboard-pcb-toolchain-evaluation.md](./notes/keyboard-pcb-toolchain-evaluation.md): 自作キーボード向け PCB 設計を AI エージェントで自動化するためのツール候補と、SolidCraft との STEP 連携構成の検討
     - [macos-onepassword-setup-check.md](./notes/macos-onepassword-setup-check.md): macOS の setup で 1Password の CLI 連携と SSH agent の設定を待つ経路の、擬似端末での検証とユーザーからの報告
     - [nodejs-version-manager-selection.md](./notes/nodejs-version-manager-selection.md): Node.js version manager に nvm を使う理由と、ほかの候補を使わない理由
   - harness・skill 設計と運用:
