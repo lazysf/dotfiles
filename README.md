@@ -92,6 +92,7 @@ chezmoi apply
 - macOS の Terminal プロファイル: [`dot_config/terminal/Main.terminal`](dot_config/terminal/Main.terminal) は配布されますが、Terminal への import は手で行います。
 - macOS の Parsec のクライアント設定（`personal`）: Parsec が設定と同じファイルに状態値を書き込むため、`~/.parsec/config.json` は配布しません。Parsec の Settings で Window Mode を Windowed、Immersive Mode を Keyboard、Swap Command and Ctrl for MacOS を Off にします。
 - macOS の Meltype: Apple 未公証のため、初回起動時はシステム設定 > プライバシーとセキュリティの「このまま開く」で許可します。システム設定 > キーボード > テキスト入力の編集から日本語 > Meltype を追加します（一覧に出ない場合は再ログイン）。求められたらアクセシビリティ権限も許可します。
+- macOS の Wox: 初回起動時に権限を求められたら許可します。自動起動がシステム設定 > 一般 > ログイン項目と拡張機能に登録されない場合は、Wox の設定画面で自動起動を一度切り替え直します。
 - macOS の Logicool G HUB（`personal`）: 導入時に管理者パスワードを求められます。導入後はシステム設定 > プライバシーとセキュリティの入力監視・アクセシビリティと、システム設定 > 一般 > ログイン項目と拡張機能で許可します。
 - macOS の SolidCraft（`personal`）: Apple 未公証のため、初回起動時はシステム設定 > プライバシーとセキュリティの「このまま開く」で許可します。
 - Windows の VB-CABLE（`personal`）: winget に無いため、<https://vb-audio.com/Cable/> から Driver Pack の zip を取得し、展開した `VBCABLE_Setup_x64.exe` を管理者として実行します。導入後に再起動します。未導入ならセットアップスクリプトが手順を表示し、このページを開きます。
@@ -125,6 +126,7 @@ launchctl bootout "gui/$(id -u)/local.mole.weekly-check"
 - [`dot_config/project-templates/base/`](dot_config/project-templates/base/): `~/.config/project-templates/base/` へ配布する個人開発プロジェクトの共通雛形。zsh と PowerShell の `mkproj` 関数で展開します。
 - [`.chezmoitemplates/meltype-config.json`](.chezmoitemplates/meltype-config.json): macOS と Windows へ配布する Meltype の `config.json` 設定。ファイルごとには配布せず、決めたキーだけを上書きし、変更時は Meltype を再起動します。
 - [`AppData/Local/Microsoft/PowerToys/`](AppData/Local/Microsoft/PowerToys/)・[`AppData/Local/Packages/Microsoft.CommandPalette_8wekyb3d8bbwe/LocalState/`](AppData/Local/Packages/Microsoft.CommandPalette_8wekyb3d8bbwe/LocalState/): Windows へ配布する PowerToys（本体・Keyboard Manager・Command Palette）の設定。各 `settings.json` は決めたキーだけを上書きし、変更時は PowerToys を再起動します。
+- [`scripts/wox-settings.json`](scripts/wox-settings.json): macOS と Windows へ適用する Wox の設定。`~/.wox/wox-user/wox.db` はファイルごとには配布せず、決めたキーだけを上書きします。
 - [`scripts/`](scripts/): セットアップスクリプトと、commit 時の hook が呼ぶスクリプト。chezmoi は配布しません。
 - [`docs/`](docs/): 設計の理由（notes）と判断の記録（ADR）。一覧は [`docs/README.md`](docs/README.md)。
 - [`DEVELOPMENT.md`](DEVELOPMENT.md): source を直す時の環境構築と、変更の確かめ方。
