@@ -58,7 +58,7 @@ chezmoi init --apply lazysf
 
 ### work のマシン
 
-git の identity は `~/.config/git/config.local` に書きます。1Password、Zotero、Parsec、SolidCraft は入りません。macOS では Logicool G HUB も入りません。Windows では Steam、Gemini、Antigravity、Antigravity CLI も入りません。
+git の identity は `~/.config/git/config.local` に書きます。1Password、Parsec、SolidCraft は入りません。macOS では Logicool G HUB も入りません。Windows では Steam、Gemini、Antigravity、Antigravity CLI も入りません。
 
 ### セットアップスクリプト
 

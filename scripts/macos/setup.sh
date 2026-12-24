@@ -3,7 +3,7 @@
 # 用途別 install_*_stack ブロックで「何のためか」「他に何が依存か」を表す。
 # 同じパッケージが複数ブロックに出てよい（既導入 skip で 2 重実行コストはほぼ無い）。
 # 引数の machine profile は chezmoi の `.profile` と同じ値を取る。work では 1Password（会社管理の
-# パスワード管理ツール想定）、Zotero（仕事環境では不要）、Parsec（会社のマシンを外から操作させない）、
+# パスワード管理ツール想定）、Parsec（会社のマシンを外から操作させない）、
 # Logicool G HUB（個人用デバイス管理）、SolidCraft（個人用の 3D CAD）を入れない。
 # profile は 引数 → chezmoi の設定ファイル → 選択 の順で決める。既定値を持たせないのは、指定漏れで
 # 仕事のマシンに 1Password が入るのを防ぐため。
@@ -220,7 +220,6 @@ install_ai_stack() {
   echo "==> AI ツール"
   cask claude
   cask claude-code
-  cask chatgpt
   cask antigravity
   cask antigravity-cli
   cask google-gemini
@@ -249,11 +248,6 @@ install_maintenance_stack() {
   echo "==> Mac メンテナンス"
   formula mole                      # クリーンアップ / 最適化
   formula terminal-notifier         # mole 週次チェックの通知
-}
-
-install_research_stack() {
-  echo "==> 研究 / 文献管理"
-  cask zotero
 }
 
 install_remote_desktop_stack() {
@@ -294,7 +288,6 @@ install_font_stack
 install_gui_utility_stack
 install_maintenance_stack
 if [[ "$machine_profile" == "personal" ]]; then
-  install_research_stack
   install_remote_desktop_stack
   install_peripheral_stack
   install_cad_stack

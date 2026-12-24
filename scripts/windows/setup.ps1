@@ -2,7 +2,7 @@
 # 用途別 Install-*Stack ブロックで「何のためか」「他に何が依存か」を表す。
 # 同じパッケージが複数ブロックに出てよい（既導入 skip で 2 重実行コストはほぼ無い）。
 # 引数の machine profile は chezmoi の `.profile` と同じ値を取る。work では 1Password（会社管理の
-# パスワード管理ツール想定）、Zotero（仕事環境では不要）、Parsec（会社のマシンを外から操作させない）、
+# パスワード管理ツール想定）、Parsec（会社のマシンを外から操作させない）、
 # Steam（個人用途）、SolidCraft（個人用の 3D CAD）、Gemini、Antigravity、Antigravity CLI を入れない。
 # profile は 引数 → chezmoi の設定ファイル → 選択 の順で決める。既定値を持たせないのは、指定漏れで
 # 仕事のマシンに 1Password が入るのを防ぐため。
@@ -335,11 +335,6 @@ function Install-GuiUtilityStack {
     # mos (macOS 専用) は Windows 非対応。
 }
 
-function Install-ResearchStack {
-    Write-Host '==> 研究 / 文献管理'
-    Install-WingetPackage DigitalScholar.Zotero
-}
-
 function Install-RemoteDesktopStack {
     Write-Host '==> リモートデスクトップ (host)'
     # host として使うので machine scope にする。user scope ではサインイン前の画面と UAC を操作できない。
@@ -485,7 +480,6 @@ Install-AiStack
 Install-FontStack
 Install-GuiUtilityStack
 if ($MachineProfile -eq 'personal') {
-    Install-ResearchStack
     Install-RemoteDesktopStack
     Install-GamingStack
     Install-CadStack
