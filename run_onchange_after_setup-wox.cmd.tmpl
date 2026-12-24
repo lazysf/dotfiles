@@ -1,0 +1,18 @@
+{{- if eq .chezmoi.os "windows" -}}
+{{/* Wox の設定または適用スクリプトが変わったら、%USERPROFILE%\.wox\wox-user\wox.db の決めたキーだけを上書きする。
+     chezmoi が一時ファイルへ書き出して cmd で実行するので、出力は ASCII だけにする。 */ -}}
+@echo off
+rem wox-settings.json hash: {{ include "scripts/wox-settings.json" | sha256sum }}
+rem configure-wox.py hash: {{ include "scripts/configure-wox.py" | sha256sum }}
+set "SCRIPT={{ joinPath .chezmoi.sourceDir "scripts/configure-wox.py" }}"
+set "SETTINGS={{ joinPath .chezmoi.sourceDir "scripts/wox-settings.json" }}"
+set "UV_EXE="
+where uv >nul 2>&1 && set "UV_EXE=uv"
+if not defined UV_EXE if exist "%LOCALAPPDATA%\Microsoft\WinGet\Links\uv.exe" set "UV_EXE=%LOCALAPPDATA%\Microsoft\WinGet\Links\uv.exe"
+if defined UV_EXE (
+  "%UV_EXE%" run --no-project python "%SCRIPT%" "%SETTINGS%"
+) else (
+  python "%SCRIPT%" "%SETTINGS%"
+)
+exit /b %ERRORLEVEL%
+{{ end -}}

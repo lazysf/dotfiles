@@ -318,7 +318,7 @@ function Install-FontStack {
 
 function Install-GuiUtilityStack {
     Write-Host '==> GUI ユーティリティ'
-    Install-WingetPackage Microsoft.PowerToys   # ランチャー (Command Palette) など Windows 向けユーティリティ
+    Install-WingetPackage Wox.Wox               # ランチャー
     # mos (macOS 専用) は Windows 非対応。
 }
 

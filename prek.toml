@@ -20,7 +20,7 @@ id = "check-case-conflict"
 [[repos.hooks]]
 id = "check-json"
 # chezmoi の modify テンプレートで、JSON ではない。
-exclude = '^(\.chezmoitemplates/meltype-config\.json|AppData/Local/Meltype/modify_config\.json|AppData/Local/Microsoft/PowerToys/modify_settings\.json|AppData/Local/Microsoft/PowerToys/Keyboard Manager/modify_settings\.json|AppData/Local/Packages/Microsoft\.CommandPalette_8wekyb3d8bbwe/LocalState/modify_settings\.json|Library/Application Support/Meltype/modify_config\.json|dot_gemini/config/modify_private_config\.json)$'
+exclude = '^(\.chezmoitemplates/meltype-config\.json|AppData/Local/Meltype/modify_config\.json|Library/Application Support/Meltype/modify_config\.json|dot_gemini/config/modify_private_config\.json)$'
 
 [[repos.hooks]]
 id = "check-merge-conflict"
