@@ -7,7 +7,7 @@ skill-creator の `run_eval` で、description ごとに skill が発火する�
 
 ## 使用量
 
-回す前に、起動する回数、model、effort をユーザーに示して確認を取る。規定の正本は、共通の契約（`dot_claude/CLAUDE.md` と `dot_codex/AGENTS.md`）の「確認してから進めること」にある。`run_eval` は依頼 1 本ごとに `claude -p` を起動する。各回は新しい Claude Code の session で、system prompt、`CLAUDE.md`、tool の定義、skill の一覧を毎回読み込む。依頼の文が短くても、1 回は軽くない。
+回す前に、起動する回数、model、effort をユーザーに示して確認を取る。規定の正本は、共通の契約（`dot_claude/CLAUDE.md` と `dot_gemini/config/GEMINI.md`）の「確認してから進めること」にある。`run_eval` は依頼 1 本ごとに `claude -p` を起動する。各回は新しい Claude Code の session で、system prompt、`CLAUDE.md`、tool の定義、skill の一覧を毎回読み込む。依頼の文が短くても、1 回は軽くない。
 
 `lapidary` の比較では、2 日で合わせて約 620 回、Opus 5.5 で起動した。1 日目（2026-11-13）の約 200 回のうち 96 回は、下の「並列の依頼が互いの command を拾う」で結果が無効になった。2 日目（2026-11-14）は、同じ 5 時間の枠の中で約 418 回起動し、約 10 分で枠の約 90% を使った（使用量はユーザーの報告）。6 本の並列で回したので、短い時間に集中した。
 

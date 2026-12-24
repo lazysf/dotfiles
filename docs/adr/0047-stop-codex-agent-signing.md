@@ -1,13 +1,14 @@
 # 0047: Codex のエージェント用の鍵での署名をやめる
 
 - Date: 2026-11-09
-- Status: Accepted
+- Status: Superseded
+- Superseded-By: 0053
 - Supersedes: 0046
 - Amended-By: 0048
 
 ## 背景
 
-ADR 0046 で、macOS の `personal` の Codex がエージェント用の鍵で署名するようにした。Windows にも同じ構成を入れるつもりで調べたところ、`elevated` の sandbox の中から専用の `ssh-agent` に接続できなかった。実測は [Windows の署名とコマンド制限](../notes/codex-harness-operation.md#windows-の署名とコマンド制限) にある。
+ADR 0046 で、macOS の `personal` の Codex がエージェント用の鍵で署名するようにした。Windows にも同じ構成を入れるつもりで調べたところ、`elevated` の sandbox の中から専用の `ssh-agent` に接続できなかった。実測は廃止済みの `codex-harness-operation.md` の「Windows の署名とコマンド制限」にあった。
 
 ## 決定
 
@@ -25,6 +26,6 @@ Claude Code のエージェント用の鍵での署名は続ける。
 
 Codex の commit では、1Password の承認が出る想定になる。エージェントの作業がそこで止まる。
 
-source を消しても、apply 済みの mac の `~/.codex` には設定が残る。手で外す手順は [macOS のエージェント用署名](../notes/codex-harness-operation.md#macos-のエージェント用署名) にある。
+source を消しても、apply 済みの mac の `~/.codex` には設定が残る。手で外す手順は廃止済みの `codex-harness-operation.md` の「macOS のエージェント用署名」にあった。
 
 mac の実機の config には `~/.ssh` の `deny` を残す。mac には Claude Code のためにエージェント用の鍵が残るので、署名をやめても読み取りは止める必要がある。この設定は ADR 0044 のとおり、実機の config で管理する。

@@ -1,7 +1,8 @@
 # 0043: 現行 Claude 設定から Codex surface を再導入する
 
 - Date: 2026-10-06
-- Status: Accepted
+- Status: Superseded
+- Superseded-By: 0053
 - Supersedes: 0042
 - Amended-By: 0044
 

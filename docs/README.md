@@ -5,8 +5,7 @@
 - `docs/notes/`: repo-level の通常知見を置く
   - repo 保守・開発:
     - [repo-development-gotchas.md](./notes/repo-development-gotchas.md): chezmoi テンプレート、prek / lint、setup スクリプト、保守時の追従漏れに関する制約と実測のまとめ
-    - [lint-and-pre-commit-execution.md](./notes/lint-and-pre-commit-execution.md): rumdl / tombi の手動と commit 時の 2 経路、rumdl の rule の選び方、prek による実行、commit message と `.ps1` の BOM の検査の実測
-    - [claude-desktop-multi-account.md](./notes/claude-desktop-multi-account.md): Claude Desktop の 2 つ目のアカウントを `--user-data-dir` で起動する構成と、`~/.claude/` を共有する時の注意
+    - [lint-and-pre-commit-execution.md](./notes/lint-and-pre-commit-execution.md): prek による Markdown / TOML lint と local hook（識別子、commit message、`.ps1` BOM、settings テンプレート）の設計と実測
     - [git-signature-verification-design.md](./notes/git-signature-verification-design.md): 手元で commit の署名を検証する構成の理由と、allowed_signers の形式の実測、GitHub 側で署名を必須にする ruleset の管理方法
     - [keyboard-pcb-toolchain-evaluation.md](./notes/keyboard-pcb-toolchain-evaluation.md): 自作キーボード向け PCB 設計を AI エージェントで自動化するためのツール候補と、SolidCraft との STEP 連携構成の検討
     - [macos-onepassword-setup-check.md](./notes/macos-onepassword-setup-check.md): macOS の setup で 1Password の CLI 連携と SSH agent の設定を待つ経路の、擬似端末での検証とユーザーからの報告
@@ -16,7 +15,6 @@
     - [claude-code-settings-design.md](./notes/claude-code-settings-design.md): `settings.json` が default との差分だけで組まれている理由と、sandbox / permissions / output style / 実行シェルの実測記録
     - [claude-md-design.md](./notes/claude-md-design.md): `CLAUDE.md` が今の形になっている理由
     - [claude-mods-testing.md](./notes/claude-mods-testing.md): mod の配布の仕組みと、`claude plugin validate` / `test` を展開先で実行する理由
-    - [codex-harness-operation.md](./notes/codex-harness-operation.md): Codex harness の構成と権限の注意、配布の検証範囲、適用前後の確認
     - [coding-skill-design.md](./notes/coding-skill-design.md): `coding` skill が今の形になっている理由
     - [git-commit-skill-design.md](./notes/git-commit-skill-design.md): `git-commit` skill が今の形になっている理由と commit 履歴の実測
     - [harness-design-principles.md](./notes/harness-design-principles.md): この harness に何を置き、どう書くかの判断基準
@@ -25,59 +23,59 @@
     - [scribe-skill-design.md](./notes/scribe-skill-design.md): `scribe` skill が今の形になっている理由
     - [skill-trigger-eval.md](./notes/skill-trigger-eval.md): skill-creator の `run_eval` で skill の発火を比べる時の手順と、使用量、認証、結果を歪めるものの注意
     - [usage-band-mod-rendering.md](./notes/usage-band-mod-rendering.md): `usage-band` mod が文字のバーで描く理由と、desktop app で列を揃える時の制約の実測
-  - 廃止済み:
-    - [agent-commit-signing-design.md](./notes/agent-commit-signing-design.md): 廃止。エージェントの commit を専用の鍵で署名するのをやめた理由と、使っていた時の構成、失効の手順、Windows での実測
-    - [gh-authentication-design.md](./notes/gh-authentication-design.md): 廃止。gh をやめた理由と、使っていた時の token を 1Password から渡す構成と実測
 - `docs/adr/`: `Accepted` / `Superseded` を含む repo-level の状態付き判断台帳を置く
-  - [0001-common-codex-harness-lives-in-dot_codex.md](./adr/0001-common-codex-harness-lives-in-dot_codex.md)
-  - [0002-project-specific-knowledge-lives-in-project-docs.md](./adr/0002-project-specific-knowledge-lives-in-project-docs.md)
-  - [0003-promote-harness-knowledge-by-runtime-surface.md](./adr/0003-promote-harness-knowledge-by-runtime-surface.md)
-  - [0004-retire-legacy-workflow-prefixes.md](./adr/0004-retire-legacy-workflow-prefixes.md)
-  - [0005-keep-harness-verification-focused-on-repo-contracts.md](./adr/0005-keep-harness-verification-focused-on-repo-contracts.md)
-  - [0006-keep-agents-thin-and-surface-oriented.md](./adr/0006-keep-agents-thin-and-surface-oriented.md)
-  - [0007-retire-harness-verifier-script.md](./adr/0007-retire-harness-verifier-script.md)
-  - [0008-keep-git-operation-surface-minimal.md](./adr/0008-keep-git-operation-surface-minimal.md)
-  - [0009-adopt-context-aware-upstream-planning.md](./adr/0009-adopt-context-aware-upstream-planning.md)
-  - [0010-absorb-knowledge-capture-into-grill-with-docs.md](./adr/0010-absorb-knowledge-capture-into-grill-with-docs.md)
-  - [0011-prune-codex-skill-and-reviewer-surface.md](./adr/0011-prune-codex-skill-and-reviewer-surface.md)
-  - [0012-retire-review-findings-summary-skill.md](./adr/0012-retire-review-findings-summary-skill.md)
-  - [0013-add-prd-and-architecture-skill-surfaces.md](./adr/0013-add-prd-and-architecture-skill-surfaces.md)
-  - [0014-adopt-rtk-as-codex-shell-proxy.md](./adr/0014-adopt-rtk-as-codex-shell-proxy.md)
-  - [0015-retire-rtk-as-codex-shell-proxy.md](./adr/0015-retire-rtk-as-codex-shell-proxy.md)
-  - [0016-reduce-reviewer-agent-surface.md](./adr/0016-reduce-reviewer-agent-surface.md)
-  - [0017-consolidate-planning-skill-surface.md](./adr/0017-consolidate-planning-skill-surface.md)
-  - [0018-keep-git-mutation-rules-prompted.md](./adr/0018-keep-git-mutation-rules-prompted.md)
-  - [0019-split-planning-and-docs-surface.md](./adr/0019-split-planning-and-docs-surface.md)
-  - [0020-import-claude-sdlc-workflow-to-codex.md](./adr/0020-import-claude-sdlc-workflow-to-codex.md)
-  - [0021-allow-direct-adr-updates-from-user-agreement.md](./adr/0021-allow-direct-adr-updates-from-user-agreement.md)
-  - [0022-preserve-adr-body-history.md](./adr/0022-preserve-adr-body-history.md)
-  - [0023-add-doc-followup-skill.md](./adr/0023-add-doc-followup-skill.md)
-  - [0024-add-repository-maintainer-agent.md](./adr/0024-add-repository-maintainer-agent.md)
-  - [0025-orchestrate-triage-tier-routing.md](./adr/0025-orchestrate-triage-tier-routing.md)
-  - [0026-add-inquiry-tier-to-orchestrate.md](./adr/0026-add-inquiry-tier-to-orchestrate.md)
-  - [0027-align-codex-skill-names-with-claude.md](./adr/0027-align-codex-skill-names-with-claude.md)
-  - [0028-align-agent-names-with-skill-pairs.md](./adr/0028-align-agent-names-with-skill-pairs.md)
-  - [0029-orchestrate-autonomous-run-until-final-gate.md](./adr/0029-orchestrate-autonomous-run-until-final-gate.md)
-  - [0030-split-orchestrate-tier-flow-references.md](./adr/0030-split-orchestrate-tier-flow-references.md)
-  - [0031-add-gate-pass-user-approval-checkpoints.md](./adr/0031-add-gate-pass-user-approval-checkpoints.md)
-  - [0032-auto-skip-gate-pass-approval-when-no-user-decision.md](./adr/0032-auto-skip-gate-pass-approval-when-no-user-decision.md)
-  - [0033-preauthorize-orchestrate-workflow-agent-spawn.md](./adr/0033-preauthorize-orchestrate-workflow-agent-spawn.md)
-  - [0034-reduce-non-reviewer-agents.md](./adr/0034-reduce-non-reviewer-agents.md)
-  - [0035-make-claude-surface-lightweight-llm-native.md](./adr/0035-make-claude-surface-lightweight-llm-native.md)
-  - [0036-make-codex-surface-lightweight-and-restore-symmetry.md](./adr/0036-make-codex-surface-lightweight-and-restore-symmetry.md)
-  - [0037-retire-context-md-system.md](./adr/0037-retire-context-md-system.md)
-  - [0038-allow-reviewer-subagents-read-only-bash.md](./adr/0038-allow-reviewer-subagents-read-only-bash.md)
-  - [0039-retire-docs-requests-artifacts.md](./adr/0039-retire-docs-requests-artifacts.md)
-  - [0040-retire-orchestrate-era-decisions.md](./adr/0040-retire-orchestrate-era-decisions.md)
-  - [0041-adopt-alerter-for-mole-weekly-notification.md](./adr/0041-adopt-alerter-for-mole-weekly-notification.md)
-  - [0042-retire-codex-surface.md](./adr/0042-retire-codex-surface.md)
-  - [0043-reintroduce-codex-from-current-claude.md](./adr/0043-reintroduce-codex-from-current-claude.md)
-  - [0044-manage-codex-runtime-config-per-device.md](./adr/0044-manage-codex-runtime-config-per-device.md)
-  - [0045-distribute-claude-mods-via-plugin-dirs.md](./adr/0045-distribute-claude-mods-via-plugin-dirs.md)
-  - [0046-distribute-codex-signing-settings.md](./adr/0046-distribute-codex-signing-settings.md)
-  - [0047-stop-codex-agent-signing.md](./adr/0047-stop-codex-agent-signing.md)
-  - [0048-approve-codex-commits-outside-sandbox.md](./adr/0048-approve-codex-commits-outside-sandbox.md)
-  - [0049-manage-selected-codex-config-keys.md](./adr/0049-manage-selected-codex-config-keys.md)
-  - [0050-normalize-existing-adrs-once.md](./adr/0050-normalize-existing-adrs-once.md)
-  - [0051-manage-selected-antigravity-config-keys.md](./adr/0051-manage-selected-antigravity-config-keys.md)
-  - [0052-migrate-mole-weekly-notification-to-terminal-notifier.md](./adr/0052-migrate-mole-weekly-notification-to-terminal-notifier.md)
+  - 現役（`Accepted`）:
+    - [0002-project-specific-knowledge-lives-in-project-docs.md](./adr/0002-project-specific-knowledge-lives-in-project-docs.md)
+    - [0007-retire-harness-verifier-script.md](./adr/0007-retire-harness-verifier-script.md)
+    - [0012-retire-review-findings-summary-skill.md](./adr/0012-retire-review-findings-summary-skill.md)
+    - [0021-allow-direct-adr-updates-from-user-agreement.md](./adr/0021-allow-direct-adr-updates-from-user-agreement.md)
+    - [0022-preserve-adr-body-history.md](./adr/0022-preserve-adr-body-history.md)
+    - [0037-retire-context-md-system.md](./adr/0037-retire-context-md-system.md)
+    - [0039-retire-docs-requests-artifacts.md](./adr/0039-retire-docs-requests-artifacts.md)
+    - [0040-retire-orchestrate-era-decisions.md](./adr/0040-retire-orchestrate-era-decisions.md)
+    - [0045-distribute-claude-mods-via-plugin-dirs.md](./adr/0045-distribute-claude-mods-via-plugin-dirs.md)
+    - [0050-normalize-existing-adrs-once.md](./adr/0050-normalize-existing-adrs-once.md)
+    - [0051-manage-selected-antigravity-config-keys.md](./adr/0051-manage-selected-antigravity-config-keys.md)
+    - [0052-migrate-mole-weekly-notification-to-terminal-notifier.md](./adr/0052-migrate-mole-weekly-notification-to-terminal-notifier.md)
+    - [0053-retire-codex-surface.md](./adr/0053-retire-codex-surface.md)
+  - 履歴（`Superseded`）:
+    - [0001-common-codex-harness-lives-in-dot_codex.md](./adr/0001-common-codex-harness-lives-in-dot_codex.md)
+    - [0003-promote-harness-knowledge-by-runtime-surface.md](./adr/0003-promote-harness-knowledge-by-runtime-surface.md)
+    - [0004-retire-legacy-workflow-prefixes.md](./adr/0004-retire-legacy-workflow-prefixes.md)
+    - [0005-keep-harness-verification-focused-on-repo-contracts.md](./adr/0005-keep-harness-verification-focused-on-repo-contracts.md)
+    - [0006-keep-agents-thin-and-surface-oriented.md](./adr/0006-keep-agents-thin-and-surface-oriented.md)
+    - [0008-keep-git-operation-surface-minimal.md](./adr/0008-keep-git-operation-surface-minimal.md)
+    - [0009-adopt-context-aware-upstream-planning.md](./adr/0009-adopt-context-aware-upstream-planning.md)
+    - [0010-absorb-knowledge-capture-into-grill-with-docs.md](./adr/0010-absorb-knowledge-capture-into-grill-with-docs.md)
+    - [0011-prune-codex-skill-and-reviewer-surface.md](./adr/0011-prune-codex-skill-and-reviewer-surface.md)
+    - [0013-add-prd-and-architecture-skill-surfaces.md](./adr/0013-add-prd-and-architecture-skill-surfaces.md)
+    - [0014-adopt-rtk-as-codex-shell-proxy.md](./adr/0014-adopt-rtk-as-codex-shell-proxy.md)
+    - [0015-retire-rtk-as-codex-shell-proxy.md](./adr/0015-retire-rtk-as-codex-shell-proxy.md)
+    - [0016-reduce-reviewer-agent-surface.md](./adr/0016-reduce-reviewer-agent-surface.md)
+    - [0017-consolidate-planning-skill-surface.md](./adr/0017-consolidate-planning-skill-surface.md)
+    - [0018-keep-git-mutation-rules-prompted.md](./adr/0018-keep-git-mutation-rules-prompted.md)
+    - [0019-split-planning-and-docs-surface.md](./adr/0019-split-planning-and-docs-surface.md)
+    - [0020-import-claude-sdlc-workflow-to-codex.md](./adr/0020-import-claude-sdlc-workflow-to-codex.md)
+    - [0023-add-doc-followup-skill.md](./adr/0023-add-doc-followup-skill.md)
+    - [0024-add-repository-maintainer-agent.md](./adr/0024-add-repository-maintainer-agent.md)
+    - [0025-orchestrate-triage-tier-routing.md](./adr/0025-orchestrate-triage-tier-routing.md)
+    - [0026-add-inquiry-tier-to-orchestrate.md](./adr/0026-add-inquiry-tier-to-orchestrate.md)
+    - [0027-align-codex-skill-names-with-claude.md](./adr/0027-align-codex-skill-names-with-claude.md)
+    - [0028-align-agent-names-with-skill-pairs.md](./adr/0028-align-agent-names-with-skill-pairs.md)
+    - [0029-orchestrate-autonomous-run-until-final-gate.md](./adr/0029-orchestrate-autonomous-run-until-final-gate.md)
+    - [0030-split-orchestrate-tier-flow-references.md](./adr/0030-split-orchestrate-tier-flow-references.md)
+    - [0031-add-gate-pass-user-approval-checkpoints.md](./adr/0031-add-gate-pass-user-approval-checkpoints.md)
+    - [0032-auto-skip-gate-pass-approval-when-no-user-decision.md](./adr/0032-auto-skip-gate-pass-approval-when-no-user-decision.md)
+    - [0033-preauthorize-orchestrate-workflow-agent-spawn.md](./adr/0033-preauthorize-orchestrate-workflow-agent-spawn.md)
+    - [0034-reduce-non-reviewer-agents.md](./adr/0034-reduce-non-reviewer-agents.md)
+    - [0035-make-claude-surface-lightweight-llm-native.md](./adr/0035-make-claude-surface-lightweight-llm-native.md)
+    - [0036-make-codex-surface-lightweight-and-restore-symmetry.md](./adr/0036-make-codex-surface-lightweight-and-restore-symmetry.md)
+    - [0038-allow-reviewer-subagents-read-only-bash.md](./adr/0038-allow-reviewer-subagents-read-only-bash.md)
+    - [0041-adopt-alerter-for-mole-weekly-notification.md](./adr/0041-adopt-alerter-for-mole-weekly-notification.md)
+    - [0042-retire-codex-surface.md](./adr/0042-retire-codex-surface.md)
+    - [0043-reintroduce-codex-from-current-claude.md](./adr/0043-reintroduce-codex-from-current-claude.md)
+    - [0044-manage-codex-runtime-config-per-device.md](./adr/0044-manage-codex-runtime-config-per-device.md)
+    - [0046-distribute-codex-signing-settings.md](./adr/0046-distribute-codex-signing-settings.md)
+    - [0047-stop-codex-agent-signing.md](./adr/0047-stop-codex-agent-signing.md)
+    - [0048-approve-codex-commits-outside-sandbox.md](./adr/0048-approve-codex-commits-outside-sandbox.md)
+    - [0049-manage-selected-codex-config-keys.md](./adr/0049-manage-selected-codex-config-keys.md)

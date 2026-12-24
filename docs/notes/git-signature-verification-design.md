@@ -13,7 +13,7 @@ principal（email）は `config.tmpl` の `user.email` と同じ `op://Personal/
 
 ## エージェント用の鍵の行を消した理由
 
-エージェントの commit を専用の鍵で署名していた間は、`allowed_signers.tmpl` が作業機の `~/.ssh/agent_signing_ed25519.pub` を読み、同じ principal でもう 1 行出していた。この構成は 2026-11-16 に廃止し（[エージェントの commit 署名の設計](agent-commit-signing-design.md)）、行も消した。専用の鍵で署名した過去の commit は、2026-11-16 に 1Password の鍵で署名し直した。そのため、手元で検証するための行は残さない。
+エージェントの commit を専用の鍵で署名していた間は、`allowed_signers.tmpl` が作業機の `~/.ssh/agent_signing_ed25519.pub` を読み、同じ principal でもう 1 行出していた。この構成は 2026-11-16 に廃止し、行も消した。専用の鍵で署名した過去の commit は、2026-11-16 に 1Password の鍵で署名し直した。そのため、手元で検証するための行は残さない。
 
 ## 署名を設定するマシン
 
@@ -46,7 +46,7 @@ git 2.55.0 で allowed_signers の 1 行を変え、直近 commit の `%G?` を�
 
 ruleset はこの repo のリモート設定で、home へ配布するものではない。`.` 始まりの path は chezmoi が配布しないので、`.chezmoiignore` に足さずに配布対象から外れる。
 
-GitHub はこのファイルを読まない。ファイルを変えただけでは設定は変わらず、ブラウザで手動で反映する。gh は使わない（[gh の認証の設計](gh-authentication-design.md) の冒頭）。
+GitHub はこのファイルを読まない。ファイルを変えただけでは設定は変わらず、ブラウザで手動で反映する（`gh` は使わない）。
 
 - 新規作成: repo の Settings の左の Rulesets を開き、New ruleset の Import a ruleset から `.github/rulesets/main.json` を読み込む（[Managing rulesets for a repository](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/managing-rulesets-for-a-repository)、2026-11-16 確認）。
 - 更新: 同じ画面で既存の ruleset を開き、ファイルの内容に合わせて編集する。

@@ -11,7 +11,7 @@ skill には、Claude が既定ではしないことだけを置く。Best pract
 
 ## `paths` を付けない理由
 
-発火は description だけに任せ、Claude Code の frontmatter の `paths` は付けない。`dot_codex/` と `dot_gemini/` の coding と同じ形になる。
+発火は description だけに任せ、Claude Code の frontmatter の `paths` は付けない。`dot_gemini/` の coding と同じ形になる。
 
 `paths` は、一致するファイルを触った時に skill を一覧へ出す。読み込みは起こさず、読み込むかは model が description で決める。一致するファイルを触る前は、skill は一覧に無く、名前で呼んでも `Unknown skill` になる。Bash でファイルを読んでも一覧は届かない（2026-11-10、Claude Code 2.1.321 の probe skill で実測）。
 

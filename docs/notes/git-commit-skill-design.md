@@ -111,7 +111,7 @@ macOS の Claude Code desktop app の sandbox の中でも、配布済みの sh 
 - 配布済みの `~/.claude/skills/git-commit/scripts/check-identifiers.sh` を、sandbox の中の `sh` で読めた。`sh scripts/tests/check-identifiers.tests.sh` の 10 ケースは、正本でも、検査対象を配布済みの sh に差し替えた実行でも成功した。
 - 使い捨ての repo で配布済みの sh を呼ぶと、exit は stage なしと識別子なしで 0、home・user・host のどれかを含むファイルで 1、存在しない script path で 127 だった。診断に実際の home・user・host は含まれなかった。
 
-Codex の skill も同じ検査を持つが、script の path の解決と Windows の実装が違う（下の「Codex の OS ごとの識別子検査」）。Codex には `${CLAUDE_SKILL_DIR}` が無い。Windows の Codex はコマンドを `pwsh.exe` で包み、sandbox の種類によっては Git for Windows の `bash` を起動できなかった（[codex-harness-operation.md](./codex-harness-operation.md) の「自動署名を入れなかった理由」）。
+Antigravity（および廃止前の Codex）の skill も同じ検査を持つが、script の path の解決と Windows の実装が違う（下の「Codex の OS ごとの識別子検査」に当時の実装経緯がある）。Windows では sandbox の制約により Git for Windows の `bash` を起動できないケースがあるため、PowerShell 版を用意している。
 
 ## 確認の報告に何を見たかを書かせる理由
 

@@ -1,6 +1,6 @@
 # リポジトリ開発の Gotchas
 
-- Date: 2026-12-12
+- Date: 2026-12-24
 - 出典: chezmoi v2.75.0 での実測（2026-12-12）、[chezmoi includeTemplate](https://www.chezmoi.io/reference/templates/functions/includeTemplate/)、[Manage different types of file](https://www.chezmoi.io/user-guide/manage-different-types-of-file/)、および repo の commit 履歴（`53c80f6`, `2a678e7`, `1edb9f5`, `d49c186`, `1547756`, `b1b6ab9`, `c22ef02`, `d9d7918`, `7b015e6`, `788b782`, `bf5ecf5`, `d9e5b52`, `648a80f`, `6d3073e`）
 
 この dotfiles repo の保守で実際に踏んだ制約と、再発しやすい落とし穴をまとめた記録。すでに個別のノートに詳細がある項目は、要点と正本へのリンクだけに留める。検証コマンドの正本は [`DEVELOPMENT.md`](../../DEVELOPMENT.md) にある。
@@ -26,7 +26,6 @@
 
 - **Homebrew の skip 判定と tap 表示名**: `brew list --formula -1` / `brew list --cask -1` は basename のみ出力するため、tap 経由（`user/tap/name`）は `${name##*/}` で判定する。`brew tap` の表示名は小文字に正規化され、`homebrew-` 接頭辞の無いリポジトリは URL を第 2 引数で渡す（2026-12-12 実測、`1edb9f5`）。
 - **同一実行内の重複 skip**: 同じパッケージや tap が複数スタックに現れるため、新規導入後にインメモリの `installed_*` 変数へ足して 2 回目を skip させる（`788b782`）。
-- **`osacompile` で作った applet のアイコン差し替え**: bundle 内のリソースや `Info.plist` を書き換えると ad-hoc 署名が壊れ Launch Services のキャッシュも古くなる。`codesign --force --sign -` で再署名し、`lsregister -f` で登録を更新する（`d9e5b52`）。
 
 ### Windows（`scripts/windows/setup.ps1`）
 
@@ -39,4 +38,4 @@
 
 - **setup 変更時のドキュメント追従**: `scripts/macos/setup.sh` / `scripts/windows/setup.ps1` でパッケージや手動手順を変えたら、`README.md`（`work のマシン`、`手作業が要るもの`）と `TODO.md`（未確認の初回セットアップ項目）の追従を確認する。
 - **doc 追加・廃止時の索引更新**: `docs/notes/` や `docs/adr/` を追加・廃止したら、`docs/README.md` の一覧を同じ commit で更新する（`6d3073e`）。
-- **agent surface の横展開と配置前提**: `dot_claude/`・`dot_codex/`・`dot_gemini/` のどれかに意図のある変更を入れたら他 2 つへの反映を確認する。`dot_claude/CLAUDE.md` の source が session の context へ二重に入る問題などの前提は [harness-design-principles.md](./harness-design-principles.md) と `AGENTS.md` に従う（`648a80f`）。
+- **agent surface の横展開と配置前提**: `dot_claude/`・`dot_gemini/` のどちらかに意図のある変更を入れたらもう一方への反映を確認する。`dot_claude/CLAUDE.md` の source が session の context へ二重に入る問題などの前提は [harness-design-principles.md](./harness-design-principles.md) と `AGENTS.md` に従う（`648a80f`）。

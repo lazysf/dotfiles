@@ -1,12 +1,13 @@
 # 0048: Codex の commit は sandbox の外で都度承認する
 
 - Date: 2026-11-09
-- Status: Accepted
+- Status: Superseded
+- Superseded-By: 0053
 - Amends: 0047
 
 ## 背景
 
-ADR 0047 で、Codex の commit の署名を global の Git 設定に任せた。macOS の global の設定は `op-ssh-sign` で署名する。profile を外した mac の Codex session で sandbox の中から commit すると、`1Password: Could not connect to socket` で失敗した。実測は [macOS のエージェント用署名](../notes/codex-harness-operation.md#macos-のエージェント用署名) にある。
+ADR 0047 で、Codex の commit の署名を global の Git 設定に任せた。macOS の global の設定は `op-ssh-sign` で署名する。profile を外した mac の Codex session で sandbox の中から commit すると、`1Password: Could not connect to socket` で失敗した。実測は廃止済みの `codex-harness-operation.md` の「macOS のエージェント用署名」にあった。
 
 ## 決定
 

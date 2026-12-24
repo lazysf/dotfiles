@@ -278,7 +278,6 @@ function Wait-OnePassword {
 function Install-AiStack {
     Write-Host '==> AI ツール'
     Install-WingetPackage Anthropic.Claude
-    New-ClaudeAccountShortcut
     Install-WingetPackage Anthropic.ClaudeCode
     if ($MachineProfile -eq 'personal') {
         Install-WingetPackage Google.Antigravity
@@ -287,44 +286,53 @@ function Install-AiStack {
     }
 }
 
-# Claude Desktop はアカウントを 1 つしか保持しないため、2 つ目のアカウントは別のデータフォルダで起動する。
-# 1 つ目は通常の Claude を使う。~/.claude/ は home 直下なので両方のインスタンスで共有される。
-function New-ClaudeAccountShortcut {
-    $name = 'Claude-2nd'
-    $claudeDir = Join-Path $env:LOCALAPPDATA 'AnthropicClaude'
-    # 版ごとのフォルダの中ではなく、Squirrel のスタブを指す。スタブは最新版へ引数を渡して起動する。
-    $claudeExe = Join-Path $claudeDir 'claude.exe'
-    if (-not (Test-Path $claudeExe)) {
-        Write-Warning "  $claudeExe が無いため $name のショートカットを作りません"
-        return
-    }
-    $dataDir = Join-Path $env:APPDATA $name
-    $shortcutPath = Join-Path ([Environment]::GetFolderPath('Programs')) "$name.lnk"
-    $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcutPath)
-    $shortcut.TargetPath = $claudeExe
-    $shortcut.Arguments = "--user-data-dir=`"$dataDir`""
-    # 通常の Claude のショートカットと同じく claude.exe のアイコンを使う。直下の app.ico は古い絵柄。
-    # CreateShortcut は既存の .lnk を読み込むので、省略せず毎回明示する。
-    $shortcut.IconLocation = "$claudeExe,0"
-    $shortcut.Save()
-    Write-Host "  = $shortcutPath"
-}
-
 function Install-FontStack {
     Write-Host '==> フォント (Nerd Font)'
     Install-WingetPackage DEVCOM.JetBrainsMonoNerdFont
     # font-symbols-only-nerd-font は winget manifest 無し。
 }
 
-function Install-GuiUtilityStack {
-    Write-Host '==> GUI ユーティリティ'
-    Install-WingetPackage Wox.Wox               # ランチャー
-    # mos (macOS 専用) は Windows 非対応。
+function Start-WoxAfterInstall {
+    $candidates = @(
+        (Join-Path $env:LOCALAPPDATA 'Wox\Wox.exe')
+        (Join-Path $env:LOCALAPPDATA 'Wox\wox.exe')
+        (Join-Path $env:LOCALAPPDATA 'Programs\Wox\Wox.exe')
+        (Join-Path $env:LOCALAPPDATA 'Programs\Wox\wox.exe')
+        (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links\wox.exe')
+        (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links\wox-windows-amd64.exe')
+    )
+    $woxDir = Join-Path $env:LOCALAPPDATA 'Wox'
+    if (Test-Path -LiteralPath $woxDir -PathType Container) {
+        $appDirs = Get-ChildItem -LiteralPath $woxDir -Directory -Filter 'app-*' -ErrorAction SilentlyContinue |
+            Sort-Object -Property Name -Descending
+        foreach ($dir in $appDirs) {
+            $candidates += (Join-Path $dir.FullName 'Wox.exe')
+        }
+    }
+    if ($env:ProgramFiles) {
+        $candidates += (Join-Path $env:ProgramFiles 'Wox\Wox.exe')
+        $candidates += (Join-Path $env:ProgramFiles 'Wox\wox.exe')
+    }
+    $woxExe = $candidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+    if (-not $woxExe) {
+        Write-Warning '  Wox の実行ファイルが見つからないため初回起動をスキップしました'
+        return
+    }
+    try {
+        Start-Process -FilePath $woxExe
+    } catch {
+        Write-Warning "  Wox の初回起動に失敗しました: $($_.Exception.Message)"
+    }
 }
 
-function Install-EditorGuiStack {
-    Write-Host '==> エディタ (GUI)'
-    Install-WingetPackage Microsoft.VisualStudioCode
+function Install-GuiUtilityStack {
+    Write-Host '==> GUI ユーティリティ'
+    $woxWasInstalled = $installedList -match '(?<!\S)Wox\.Wox(?!\S)'
+    Install-WingetPackage Wox.Wox               # ランチャー
+    if (-not $woxWasInstalled -and ($installedList -match '(?<!\S)Wox\.Wox(?!\S)')) {
+        Start-WoxAfterInstall
+    }
+    # mos (macOS 専用) は Windows 非対応。
 }
 
 function Install-ResearchStack {
@@ -476,7 +484,6 @@ if ($MachineProfile -eq 'personal') {
 Install-AiStack
 Install-FontStack
 Install-GuiUtilityStack
-Install-EditorGuiStack
 if ($MachineProfile -eq 'personal') {
     Install-ResearchStack
     Install-RemoteDesktopStack

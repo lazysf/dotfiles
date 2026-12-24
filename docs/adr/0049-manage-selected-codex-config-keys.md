@@ -1,7 +1,8 @@
 # 0049: Codex の config.toml の一部のキーだけを chezmoi で上書きする
 
 - Date: 2026-11-10
-- Status: Accepted
+- Status: Superseded
+- Superseded-By: 0053
 - Amends: 0044
 
 ## 背景
@@ -10,7 +11,7 @@ ADR 0044 で、`~/.codex/config.toml` を repo から配布しないと決めた
 
 ## 決定
 
-`dot_codex/modify_private_config.toml` の chezmoi の modify テンプレートで、決めたキーだけを上書きする。他のキーは、実機のファイルにあるまま残す。管理するキーと理由は [Codex harness の運用](../notes/codex-harness-operation.md#configtoml-の一部のキーの管理) にある。
+`dot_codex/modify_private_config.toml` の chezmoi の modify テンプレートで、決めたキーだけを上書きする。他のキーは、実機のファイルにあるまま残す。管理するキーと理由は廃止済みの `codex-harness-operation.md` の「`config.toml` の一部のキーの管理」にあった。
 
 permission profile と認証情報の deny は、引き続き作業機の config で管理する。ADR 0044 のきっかけになった、仕事用の Windows 機で Codex の task が起動しなかった配布には、これらが入っていたため。
 

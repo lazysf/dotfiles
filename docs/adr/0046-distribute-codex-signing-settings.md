@@ -19,4 +19,4 @@ macOS の `personal` では、Codex がエージェント専用鍵を使うた�
 
 ## 影響
 
-公開鍵と socket のパスは展開先で決まる。hook の信頼登録は Codex CLI の `/hooks` で行う。設定と検証の手順は [Codex harness の運用](../notes/codex-harness-operation.md#macos-のエージェント用署名) に置く。
+公開鍵と socket のパスは展開先で決まる。hook の信頼登録は Codex CLI の `/hooks` で行う。設定と検証の手順は廃止済みの `codex-harness-operation.md` の「macOS のエージェント用署名」に置いていた。

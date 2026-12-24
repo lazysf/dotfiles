@@ -1,7 +1,8 @@
 # 0044: Codex の runtime 設定を作業機ごとに管理する
 
 - Date: 2026-10-16
-- Status: Accepted
+- Status: Superseded
+- Superseded-By: 0053
 - Amended-By: 0046, 0049
 - Amends: 0043
 

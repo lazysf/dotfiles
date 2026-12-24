@@ -219,39 +219,11 @@ wait_for_onepassword() {
 install_ai_stack() {
   echo "==> AI ツール"
   cask claude
-  create_claude_account_app
   cask claude-code
   cask chatgpt
   cask antigravity
   cask antigravity-cli
   cask google-gemini
-}
-
-# Claude Desktop はアカウントを 1 つしか保持しないため、2 つ目のアカウントは別のデータフォルダで起動する。
-# 1 つ目は通常の Claude を使う。~/.claude/ は home 直下なので両方のインスタンスで共有される。
-# open -n で、起動中の Claude を前面に出すのではなく新しいインスタンスを開く。
-create_claude_account_app() {
-  local name="Claude-2nd"
-  local app="$HOME/Applications/${name}.app"
-  local data_dir="$HOME/Library/Application Support/${name}"
-  mkdir -p "$HOME/Applications"
-  # このスクリプトだけが作る applet なので、前回の中身を残さないよう消して作り直す。
-  rm -rf "$app"
-  osacompile -o "$app" -e "do shell script \"open -n -a Claude --args --user-data-dir=\" & quoted form of \"${data_dir}\""
-  # applet の標準アイコンは台本の絵柄なので、通常の Claude のアイコンへ差し替える。
-  # どちらの bundle も CFBundleIconName で Assets.car の中を指すので、icns だけでなく両方を移す。
-  local claude_contents="/Applications/Claude.app/Contents"
-  local icon_file icon_name
-  icon_file="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$claude_contents/Info.plist")"
-  icon_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$claude_contents/Info.plist")"
-  cp "$claude_contents/Resources/Assets.car" "$claude_contents/Resources/$icon_file" "$app/Contents/Resources/"
-  rm "$app/Contents/Resources/applet.icns"
-  /usr/libexec/PlistBuddy -c "Set :CFBundleIconFile $icon_file" -c "Set :CFBundleIconName $icon_name" "$app/Contents/Info.plist"
-  # osacompile の ad-hoc 署名は bundle の中身を封じている。変更で壊れるので署名し直す。
-  codesign --force --sign - "$app"
-  # 同じ path で作り直しても Launch Services は前回の登録を持ち続け、古いアイコンを返す。
-  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
-  echo "  = $app"
 }
 
 install_font_stack() {
@@ -263,18 +235,20 @@ install_font_stack() {
 install_gui_utility_stack() {
   echo "==> GUI ユーティリティ"
   cask mos              # スクロール平滑化
+  local wox_installed=false
+  if grep -qx "wox" <<<"$installed_casks"; then
+    wox_installed=true
+  fi
   cask wox              # ランチャー
+  if [[ "$wox_installed" == false && -d /Applications/Wox.app ]]; then
+    open -a /Applications/Wox.app || echo "Warning: Wox の初回起動に失敗しました" >&2
+  fi
 }
 
 install_maintenance_stack() {
   echo "==> Mac メンテナンス"
   formula mole                      # クリーンアップ / 最適化
   formula terminal-notifier         # mole 週次チェックの通知
-}
-
-install_editor_gui_stack() {
-  echo "==> エディタ (GUI)"
-  cask visual-studio-code
 }
 
 install_research_stack() {
@@ -319,7 +293,6 @@ install_ai_stack
 install_font_stack
 install_gui_utility_stack
 install_maintenance_stack
-install_editor_gui_stack
 if [[ "$machine_profile" == "personal" ]]; then
   install_research_stack
   install_remote_desktop_stack

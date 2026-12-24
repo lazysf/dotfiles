@@ -183,7 +183,7 @@ push は人が手元の terminal で打つ運用を正とし、agent は commit 
 
 取り出した credential を GitHub へ送る通信には、上の表の `network.allowedDomains` の行にある proxy の制限が掛かる。同じ日に auto mode の session で、host を申告しない `curl https://api.github.com/zen` は 403 で止まった。host を申告した時に審査を通るかは確かめていない。
 
-gh は 2026-11-16 にやめた（`gh-authentication-design.md` の冒頭）。`Read(~/.config/gh/**)` の deny も外した。Keychain の `gh:github.com` と `~/.config/gh` は、両方の作業機で残っていない（`gh-authentication-design.md` の「廃止の後の片付け」）。
+gh は 2026-11-16 にやめた。`Read(~/.config/gh/**)` の deny も外し、Keychain の `gh:github.com` と `~/.config/gh` は両方の作業機から片付けた。
 
 **Windows では、sandbox も credential もエージェントの Bash の push を止めない。** 個人の Windows の clone は、`origin` が HTTPS の URL で、`core.sshCommand` を持たない。`credential.helper` は Git for Windows の system の gitconfig が `manager`（Git Credential Manager 2.9.1）にしていて、Windows 資格情報に `git:https://github.com` の資格情報が 1 件ある。2026-11-09 の Windows の session（Claude Code 2.1.317、auto mode）で、`GCM_INTERACTIVE=never` と `GIT_TERMINAL_PROMPT=0` を付けた `git push --dry-run origin main` は、承認も確認も無く exit 0 で終わり、送る予定の ref を表示した。remote の `main` は変わらなかった。1Password の承認は出ず、push の経路に 1Password は入っていない。
 
@@ -215,7 +215,7 @@ auto mode の built-in も push を止めない。`allow` の Git Push Destinati
 
 ## エージェントの commit の署名
 
-エージェントの commit も、人の commit と同じく 1Password の `op-ssh-sign` で署名し、承認は人が出す。sandbox の中から署名できるのは、上の `allowUnixSockets` で 1Password の `agent.sock` を通しているため。専用の鍵で署名していた構成は 2026-11-16 に廃止した（[agent-commit-signing-design.md](./agent-commit-signing-design.md)）。
+エージェントの commit も、人の commit と同じく 1Password の `op-ssh-sign` で署名し、承認は人が出す。sandbox の中から署名できるのは、上の `allowUnixSockets` で 1Password の `agent.sock` を通しているため。専用の鍵で署名していた構成は 2026-11-16 に廃止した。
 
 ## エージェントの実行シェル
 
@@ -235,7 +235,7 @@ Bash tool のコマンドは、macOS では既定でユーザーのログイン�
 
 protected paths も sandbox の層なので、Windows では効かない。同じ session で、Bash の `cat <控え> > ~/.claude/settings.json` は確認なしで通った。当時あった `~/.claude/hooks/signing-agent.sh` への同じ形の上書きも通った。どちらも控えと同じ内容で上書きし、前後の SHA-256 は一致した。エージェントの Bash は、Windows では Claude Code の設定と hook を書き換えられる。
 
-この結果、Windows ではエージェント用の署名鍵を持ち出せた。受け入れていた理由は [agent-commit-signing-design.md](./agent-commit-signing-design.md) の「Windows では鍵を持ち出せる」にある。鍵は 2026-11-16 に廃止した。
+この結果、Windows では当時あったエージェント用の署名鍵を持ち出せた。鍵は 2026-11-16 に廃止した。
 
 ### Windows では PowerShell tool を主の shell にする
 
@@ -270,7 +270,7 @@ Windows には `sandbox.allowUnsandboxedCommands: false` を配らない（2026-
 
 ## `op` CLI は sandbox 内から使えない
 
-2026-09-04 に sandbox 内で測ると、`op --version` は成功し、`op whoami` は desktop app へ接続できずに失敗する。binary はあり、app との通信だけが通らない。mac の `op` は app との通信に Unix socket を使わず、XPC で `1Password Browser Helper` につなぐ（`gh-authentication-design.md` の「エージェントにも gh を使わせる」）。そのため `allowUnixSockets` では通せない。1Password の socket のうち `allowUnixSockets` で通しているのは、署名 agent の `agent.sock` 1 本だけ。
+2026-09-04 に sandbox 内で測ると、`op --version` は成功し、`op whoami` は desktop app へ接続できずに失敗する。binary はあり、app との通信だけが通らない。mac の `op` は app との通信に Unix socket を使わず、XPC で `1Password Browser Helper` につなぐため `allowUnixSockets` では通せない。1Password の socket のうち `allowUnixSockets` で通しているのは、署名 agent の `agent.sock` 1 本だけ。
 
 影響は chezmoi に出る。`dot_config/git/config.tmpl` と `dot_config/git/allowed_signers.tmpl` は `onepasswordRead` で 1Password の値を読むため、sandbox 内では template 展開がそこで失敗する。`chezmoi cat` に複数の target を渡すと、1 つでも失敗すれば他の target も出力しない。`private_dot_ssh/private_config.tmpl` は止まらない。あちらは `op` を呼ばず、agent の socket があるかを `stat` で見る（2026-10-22 実測）。
 
