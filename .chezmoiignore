@@ -5,11 +5,10 @@
 **/*.pyc
 **/__pycache__
 
-# Local env
-.venv
+# Local cache
+.rumdl_cache
 
 # Repo-only directories
-.vscode
 docs
 node_modules
 scripts
@@ -17,23 +16,16 @@ scripts
 # Repo-only files
 .gitattributes
 .gitignore
-.python-version
 .rumdl.toml
 .tombi.toml
 AGENTS.md
 CLAUDE.md
 DEVELOPMENT.md
 LICENSE
-package.json
-package-lock.json
 prek.toml
 README.md
 TODO.md
 nvim.log
-nvim.yml
-pyproject.toml
-selene.toml
-uv.lock
 
 # Windows only
 {{- if ne .chezmoi.os "windows" }}

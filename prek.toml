@@ -84,8 +84,6 @@ rev = "v1.11.1"
 
 [[repos.hooks]]
 id = "tombi-format"
-exclude = '^uv\.lock$'
 
 [[repos.hooks]]
 id = "tombi-lint"
-exclude = '^uv\.lock$'

@@ -1,35 +1,21 @@
 # lint / pre-commit の実行経路
 
-- Date: 2026-12-05
-- 出典: `prek.toml` / `scripts/check-identifiers.sh` / `scripts/check-commit-msg.sh` / `scripts/check-settings-template.sh` / [prek Configuration](https://prek.j178.dev/configuration/) / [prek Configuration Reference](https://prek.j178.dev/reference/configuration/) / [prek Local Hooks](https://prek.j178.dev/local-hooks/) / [tombi-toml/tombi-pre-commit](https://github.com/tombi-toml/tombi-pre-commit) / `node_modules/.bin/tombi --help` / `.rumdl.toml` / `package.json` / `.git/hooks/pre-commit` / `prek --version` / 使い捨て repo での `git commit` 実測 / [rumdl](https://github.com/rvben/rumdl) / [rumdl Global Settings](https://rumdl.dev/global-settings/) / [rumdl Stability and Compatibility](https://rumdl.dev/stability/) / [rvben/rumdl-pre-commit](https://github.com/rvben/rumdl-pre-commit)（2026-11-09 確認） / rumdl 0.3.2 での repo 全体の実測と、`rumdl config --defaults`（2026-11-09） / markdownlint 0.40.0 の API による rule 単体実測 / commit `bee3e4a` `e4a4b49`
+- Date: 2026-12-24
+- 出典: `prek.toml` / `scripts/check-identifiers.sh` / `scripts/check-commit-msg.sh` / `scripts/check-settings-template.sh` / [prek Configuration](https://prek.j178.dev/configuration/) / [prek Configuration Reference](https://prek.j178.dev/reference/configuration/) / [prek Local Hooks](https://prek.j178.dev/local-hooks/) / [tombi-toml/tombi-pre-commit](https://github.com/tombi-toml/tombi-pre-commit) / `.rumdl.toml` / `.tombi.toml` / `.git/hooks/pre-commit` / `prek --version` / 使い捨て repo での `git commit` 実測 / [rumdl](https://github.com/rvben/rumdl) / [rumdl Global Settings](https://rumdl.dev/global-settings/) / [rumdl Stability and Compatibility](https://rumdl.dev/stability/) / [rvben/rumdl-pre-commit](https://github.com/rvben/rumdl-pre-commit)（2026-11-09 確認） / rumdl 0.3.2 での repo 全体の実測と、`rumdl config --defaults`（2026-11-09） / markdownlint 0.40.0 の API による rule 単体実測 / commit `bee3e4a` `e4a4b49`
 
-Markdown（rumdl）と TOML（tombi）の lint は、それぞれ「手で走らせる経路」と「commit 時に走る経路」の 2 本ある。同じ設定ファイルを読むが、実行する binary は別。設定を触る前にどちらが動くかを取り違えないための記録。
+Markdown（rumdl）、TOML（tombi）、JSON、local hook の検査は、手動実行も commit 時も `prek`（`prek.toml`）の単一経路に統一している。以前は `package.json` による `npm run lint` と二重管理していたが、バージョン同期と `node_modules` 維持の負債を無くすため 2026-12-24 に `prek` へ一本化した。
 
-hook の一覧と設定値は `prek.toml` と `.rumdl.toml` を正本とし、ここでは繰り返さない。
+hook の一覧と設定値は `prek.toml`、`.rumdl.toml`、`.tombi.toml` を正本とし、ここでは繰り返さない。
 
-## 2 本の経路
+## 単一経路（`prek`）での実行
 
-| 経路 | 起動 | 実行される binary |
+| 用途 | コマンド | 実行される binary |
 | --- | --- | --- |
-| 手動 | `npm run lint` / `npm run lint:fix` | repo の `node_modules/rumdl` |
-| commit 時 | `git commit` → `.git/hooks/pre-commit` | prek が `rvben/rumdl-pre-commit` から用意した hook 環境の `rumdl` |
+| commit 時 | `git commit` → `.git/hooks/pre-commit` | prek が管理する hook 環境の `rumdl` / `tombi` / local script |
+| 手動全体 | `prek run --all-files` | 同上 |
+| 手動個別 | `prek run rumdl-check --all-files` / `prek run tombi-format --all-files` 等 | 同上 |
 
-どちらも `.rumdl.toml` を読み、2026-11-09 時点はどちらも 0.3.2 なので判定は揃う。version を上げる時は `package.json` の dependency と `prek.toml` の `rev` の両方を動かさないと、この 2 経路がずれる。
-
-`package.json` は rumdl を `^` を付けずに完全固定している。rumdl は Beta で、公式の方針では 0.x の minor release に breaking change が入りうる。新しい rule が既定で有効になって、指摘が増えることもある。公式は、結果を揃えたいなら版を完全に固定するよう勧めている。固定すると、版を上げた時だけ判定が変わる。
-
-## TOML の tombi も同じ 2 本
-
-| 経路 | 起動 | 実行される binary |
-| --- | --- | --- |
-| 手動 | `npm run lint:toml` / `npm run lint:toml:fix` | repo の `node_modules/tombi` |
-| commit 時 | `git commit` → `.git/hooks/pre-commit` | prek が `tombi-toml/tombi-pre-commit` から用意した hook 環境の `tombi` |
-
-どちらも `.tombi.toml` を読む。VS Code の tombi 拡張も同梱の tombi で判定する。2026-11-18 時点で、`package-lock.json` と `prek.toml` の `rev` はどちらも 1.11.1。VS Code 拡張の版は確かめていない。version を上げる時は、`package.json`、`prek.toml` の `rev`、VS Code 拡張の 3 つを揃える。
-
-hook は `uv.lock` を対象から外している。prek は `uv.lock` を `toml` と判定するので、外さないと tombi-format が uv の生成物を書き換える（2026-11-08 に `--all-files` で発生）。手動の経路は `.tombi.toml` の `**/*.toml` だけを見るので、外すと 2 経路の対象が揃う。
-
-`tombi format --diff` は差分を表示するだけでなく、ファイルを書き換える（1.10.0、2026-11-08）。差分だけ見たい時は `--check` を使う。
+`prek.toml` の `rev` だけを更新すれば、手動実行と commit 時の版が必ず一致する。rumdl は Beta で 0.x の minor release に breaking change が入りうるため、tag を固定して版を上げた時だけ判定が変わるようにしている。
 
 ## runner は pre-commit ではなく prek
 
@@ -41,7 +27,7 @@ hook は `uv.lock` を対象から外している。prek は `uv.lock` を `toml
 
 hook の `rev` は commit SHA でなく tag で固定している（2026-11-08 のユーザー判断）。tag は付け替えられるので、厳密な固定ではない。付け替えた後に cache の無い状態で commit すると、別の code が走る。cache の無い状態は、新しい作業機の立ち上げ、cache の削除、`rev` の更新で生じる。人が terminal から commit すると、その code は sandbox の外で人の権限で走る。それでも tag にしているのは、3 つの hook repo がどれも各 tool の公式のもので、`rev` を上げる時に版が読めるため。hook repo に lockfile は無く、hook 環境の推移的な依存は install の時点の semver の範囲で決まる。SHA で固定しても、この揺れは残る。固定を見直すなら、SHA にして tag を行末のコメントに残す形にする。
 
-hook の実行環境（Node / Python）は prek が `~/.cache/prek/` 配下へ自前で用意する。repo の `node_modules` や `.venv` は使わない。sandbox で `~/.cache/prek/` への write を許可しているのはこのため（[claude-code-settings-design.md](./claude-code-settings-design.md)）。
+hook の実行環境（Node / Python）は prek が `~/.cache/prek/` 配下へ自前で用意する。sandbox で `~/.cache/prek/` への write を許可しているのはこのため（[claude-code-settings-design.md](./claude-code-settings-design.md)）。
 
 ## rumdl の hook は `rumdl-check` だけを使う
 
@@ -105,11 +91,9 @@ script は file を `od -N3` に入力のリダイレクトで渡し、先頭の
 
 ## settings の template を検査する hook
 
-`check-settings-template`（`scripts/check-settings-template.sh`）は、`dot_claude/settings.json.tmpl` を `chezmoi execute-template` で展開し、結果を `node` の `JSON.parse` で読む。`.tmpl` には `check-json` が掛からないため（[claude-code-settings-design.md](./claude-code-settings-design.md)）。展開するのは、commit する作業機の OS の分岐だけ。もう一方の OS の分岐は、その OS で commit した時に検査される。`node` が見つからない時は、JSON の誤りと取り違えないよう、その旨を出して止める。
+`check-settings-template`（`scripts/check-settings-template.sh`）は、`dot_claude/settings.json.tmpl` を `chezmoi execute-template` で展開し、結果を `jq -s -e 'length == 1 and (.[0] | type == "object")'` で検証する（`jq empty` は空出力や複数 JSON の連結を通すため使わない）。`.tmpl` には `check-json` が掛からないため（[claude-code-settings-design.md](./claude-code-settings-design.md)）。展開するのは、commit する作業機の OS の分岐だけ。もう一方の OS の分岐は、その OS で commit した時に検査される。`jq` が見つからない時は、JSON の誤りと取り違えないよう、その旨を出して止める。
 
-JSON を読むのに `node` を使うのは、repo の `npm run lint` が既に `node` を前提にしているため。`jq` は Windows の作業機にはあるが、repo の package の一覧に無い。template は入力のリダイレクトで渡す。`check-ps1-bom` と同じく、`-` で始まる名前を option と読ませないため。
-
-2026-12-05 に Windows の Git Bash（chezmoi と node は WinGet と nvm のもの）で、script を直接呼ぶと、今の settings と正しい JSON の template は exit 0 だった。末尾にカンマのある JSON、壊れた template の記法、存在しない path は exit 1 だった。`prek run check-settings-template --files` は、settings で Passed になり、対象外の file では Skipped になった。mac と、mac の Claude Code の sandbox の中からの commit では、まだ試していない。
+JSON の検証に `jq` を使うのは、macOS / Windows 両方の setup スクリプト（`setup.sh` / `setup.ps1`）の基本スタックに含まれており、Node.js を前提にしなくて済むため。template は入力のリダイレクトで渡す。`check-ps1-bom` と同じく、`-` で始まる名前を option と読ませないため。
 
 ## Windows での実測
 
@@ -120,9 +104,6 @@ JSON を読むのに `node` を使うのは、repo の `npm run lint` が既に 
 - `check-ps1-bom`: BOM の無い `.ps1` は止まり、BOM 付きは通った。Git Bash の `od` で動く。
 - rumdl の hook: 空行を重ねた `.md` で Failed になり、修正が unstaged の変更として残った。
 
-repo の `npm run lint` と `npm run lint:toml` も通った。`node_modules` に lockfile の rumdl が入っていないと、`npm run lint` は `rumdl` が見つからずに失敗する（2026-11-09、markdownlint の時代の `node_modules` が残っていた）。この時は `npm ci` で lockfile どおりに入れ直す。
-
 ## 未確認
 
-- VS Code の rumdl 拡張が `.rumdl.toml` を読んで同じ判定をするか。拡張は入れていない。
-- `check-toml` / `check-yaml` は登録されていない。TOML は `tombi-lint` が構文も見る。YAML は `nvim.yml` などの対象があるが、意図的に外したのか未検討なのかは不明。
+- `check-toml` / `check-yaml` は登録されていない。TOML は `tombi-lint` が構文も見る。YAML は repo 内の対象がほぼ無いため未登録。

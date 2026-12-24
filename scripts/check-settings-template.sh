@@ -4,9 +4,9 @@
 
 set -u
 
-# node が無い時に、JSON の誤りと取り違えないよう先に止める。
-if ! command -v node >/dev/null 2>&1; then
-  echo "check-settings-template: node が見つからず、展開結果を検査できなかった。" >&2
+# jq が無い時に、JSON の誤りと取り違えないよう先に止める。
+if ! command -v jq >/dev/null 2>&1; then
+  echo "check-settings-template: jq が見つからず、展開結果を検査できなかった。" >&2
   exit 1
 fi
 
@@ -18,15 +18,9 @@ for file in "$@"; do
     status=1
     continue
   fi
-  # node は repo の lint（npm）が前提にしているので、新しい依存にならない。
-  if ! printf '%s\n' "$rendered" | node -e '
-    let s = "";
-    process.stdin.on("data", (d) => { s += d; });
-    process.stdin.on("end", () => {
-      try { JSON.parse(s); } catch (e) { console.error(e.message); process.exit(1); }
-    });
-  '; then
-    echo "check-settings-template: $file の展開結果が JSON として読めない。" >&2
+  # 空出力、複数 JSON の連結、非オブジェクト値を素通りさせないため slurp で単一オブジェクトを検証する。
+  if ! printf '%s\n' "$rendered" | jq -s -e 'length == 1 and (.[0] | type == "object")' >/dev/null; then
+    echo "check-settings-template: $file の展開結果が単一の JSON オブジェクトとして読めない。" >&2
     status=1
   fi
 done
