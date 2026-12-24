@@ -1,6 +1,6 @@
 return {
 	"lewis6991/gitsigns.nvim",
-	ranch = "main",
+	branch = "main",
 	event = "VeryLazy",
 	opts = {
 		current_line_blame = true,
