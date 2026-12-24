@@ -255,6 +255,37 @@ class ConfigureWoxTests(unittest.TestCase):
             ):
                 self.assertEqual(mod.find_default_app_path(), link_exe)
 
+    def test_macos_process_detection_and_stop_match_lowercase_wox(self) -> None:
+        mod = load_configure_wox_module()
+        with (
+            mock.patch.object(mod.sys, "platform", "darwin"),
+            mock.patch.object(
+                mod.subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess(["pgrep", "-ix", "wox"], 0),
+            ) as mock_run,
+        ):
+            self.assertTrue(mod.is_wox_running())
+            mock_run.assert_called_once_with(
+                ["pgrep", "-ix", "wox"], check=False, capture_output=True, timeout=5
+            )
+
+        with (
+            mock.patch.object(mod.sys, "platform", "darwin"),
+            mock.patch.object(mod, "is_wox_running", side_effect=[True, False]),
+            mock.patch.object(mod.time, "monotonic", side_effect=[0.0, 10.0, 10.0, 10.5]),
+            mock.patch.object(mod.time, "sleep"),
+            mock.patch.object(mod.subprocess, "run") as mock_run,
+        ):
+            mod.stop_wox()
+            self.assertEqual(
+                [call.args[0] for call in mock_run.call_args_list],
+                [
+                    ["osascript", "-e", 'quit app "Wox"'],
+                    ["pkill", "-ix", "wox"],
+                ],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

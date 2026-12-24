@@ -107,7 +107,8 @@ def has_wox_settings_table(db_path: Path) -> bool:
 
 def is_wox_running() -> bool:
     if sys.platform == "darwin":
-        result = subprocess.run(["pgrep", "-x", "Wox"], check=False, capture_output=True, timeout=5)
+        # Wox.app's CFBundleExecutable is lowercase "wox"; match case-insensitively with exact name.
+        result = subprocess.run(["pgrep", "-ix", "wox"], check=False, capture_output=True, timeout=5)
         return result.returncode == 0
     if sys.platform == "win32":
         for name in WINDOWS_PROCESS_NAMES:
@@ -147,7 +148,7 @@ def stop_wox() -> None:
             if not is_wox_running():
                 return
             time.sleep(0.25)
-        subprocess.run(["pkill", "-x", "Wox"], check=False, capture_output=True, timeout=5)
+        subprocess.run(["pkill", "-ix", "wox"], check=False, capture_output=True, timeout=5)
         deadline = time.monotonic() + 3.0
         while time.monotonic() < deadline:
             if not is_wox_running():
