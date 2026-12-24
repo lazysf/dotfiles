@@ -42,3 +42,10 @@
 - [ ] **PCB 設計ツールチェーンの選定と setup スクリプトへの追加**。キーボードの仕様（キー数、分割か一体か、有線か無線か）を決めたうえで、KiCad・Ergogen・Freerouting・tscircuit・atopile のうち導入する構成を選び、個人用 setup スクリプト（`scripts/macos/setup.sh`、`scripts/windows/setup.ps1`）へ追加するかを判断する。
   - 完了の条件: 採用する構成を決め、setup スクリプトへの追加（または見送り）を完了する。
   - 関連: [`docs/notes/keyboard-pcb-toolchain-evaluation.md`](docs/notes/keyboard-pcb-toolchain-evaluation.md)
+
+## macOS の初期設定
+
+- 記載: 2026-12-24（Mac の設定点検と Homebrew tap 整理）
+
+- [ ] **macOS 初期設定の dotfiles 管理の要否判断**。`displaysleep`（`pmset`）、Finder の `FXDefaultSearchScope` / `_FXSortFoldersFirst`、`NSAutomaticPeriodSubstitutionEnabled` などの macOS 初期設定を dotfiles で管理対象に含めるかを検討する。管理する場合は、対象項目・実行タイミング・管理者権限の扱い（`pmset`）を決める。
+  - 完了の条件: 管理対象に含めるかを見送りまたは採用で決め、採用する場合はスクリプトへの組み込みを完了する。
