@@ -435,13 +435,13 @@ function Install-Meltype {
         'User-Agent' = 'dotfiles-setup'
         Accept       = 'application/vnd.github+json'
     }
-    $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/yksr-melt/Meltype/releases/latest' -Headers $headers -TimeoutSec 30
+    $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/meltype/Meltype/releases/latest' -Headers $headers -TimeoutSec 30
     $asset = $release.assets | Where-Object { $_.name -match '^Meltype-[0-9A-Za-z._-]+-setup\.exe$' } | Select-Object -First 1
     if (-not $asset) {
         throw 'Meltype の最新リリースに setup.exe が見つかりません'
     }
     $downloadUrl = [string]$asset.browser_download_url
-    if ($downloadUrl -notlike 'https://github.com/yksr-melt/Meltype/releases/download/*') {
+    if ($downloadUrl -notlike 'https://github.com/meltype/Meltype/releases/download/*') {
         throw "想定外のダウンロード URL です: $downloadUrl"
     }
     $tempPath = Join-Path ([IO.Path]::GetTempPath()) "meltype-setup-$PID.exe"

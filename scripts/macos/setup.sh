@@ -268,14 +268,14 @@ install_peripheral_stack() {
 
 install_cad_stack() {
   echo "==> 3D CAD"
-  tap tangency-labs/tap
-  cask tangency-labs/tap/solidcraft
+  cask solidcraft
 }
 
 install_ime_stack() {
   echo "==> IME"
-  tap yksr-melt/meltype https://github.com/yksr-melt/Meltype.git  # homebrew- 接頭辞が無いリポジトリのため URL を渡す。skip 判定は小文字の表示名
-  cask yksr-melt/meltype/meltype
+  tap meltype/meltype https://github.com/meltype/Meltype.git  # homebrew- 接頭辞が無いリポジトリのため URL を渡す。skip 判定は小文字の表示名
+  brew trust --cask meltype/meltype/meltype
+  cask meltype/meltype/meltype
 }
 
 install_shell_stack
