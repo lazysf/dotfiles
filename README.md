@@ -88,7 +88,7 @@ chezmoi apply
 
 ## 手作業が要るもの
 
-- Antigravity の権限設定: `~/.gemini/config/config.json` の既定の権限設定と表示設定は決めたキーだけを chezmoi で上書きします（`chezmoi apply` は Antigravity を終了した状態で実行します）。Permission Grants / Command Denylist の拒否対象（`.env`、`secrets`、`git push`）は、実機の Settings（または CLI の `/permissions`）で追加します。
+- Antigravity の権限設定: `~/.gemini/config/config.json` の既定の権限設定・表示設定・通知音は決めたキーだけを chezmoi で上書きします（`chezmoi apply` は Antigravity を終了した状態で実行します）。Permission Grants / Command Denylist の拒否対象（`.env`、`secrets`、`git push`）は、実機の Settings（または CLI の `/permissions`）で追加します。
 - macOS の Terminal プロファイル: [`dot_config/terminal/Main.terminal`](dot_config/terminal/Main.terminal) は配布されますが、Terminal への import は手で行います。
 - macOS の Parsec のクライアント設定（`personal`）: Parsec が設定と同じファイルに状態値を書き込むため、`~/.parsec/config.json` は配布しません。Parsec の Settings で Window Mode を Windowed、Immersive Mode を Keyboard、Swap Command and Ctrl for MacOS を Off にします。
 - macOS の Meltype: Apple 未公証のため、初回起動時はシステム設定 > プライバシーとセキュリティの「このまま開く」で許可します。システム設定 > キーボード > テキスト入力の編集から日本語 > Meltype を追加します（一覧に出ない場合は再ログイン）。求められたらアクセシビリティ権限も許可します。

@@ -4,10 +4,8 @@
   他のキーは読み込んだまま残す。適用は Antigravity を終了した状態で行う。理由は docs/notes/antigravity-harness-operation.md。
 */ -}}
 {{- $settings := list
-      (list "userSettings.autoExecutionPolicy" "CASCADE_COMMANDS_AUTO_EXECUTION_AUTO")
       (list "userSettings.contextUsageIndicatorEnabled" true)
-      (list "userSettings.enableTerminalSandbox" true)
-      (list "userSettings.nonWorkspaceFileAccessPolicy" "AGENT_SETTING_POLICY_ASK")
+      (list "userSettings.enableSoundsForSpecialEvents" true)
       (list "userSettings.permissionPreset" "AGENT_PERMISSION_PRESET_AUTO") -}}
 
 {{- /* setValueAtPath は渡した dict を書き換えるので、比較用の元の値は別に読む。 */ -}}

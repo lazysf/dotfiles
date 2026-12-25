@@ -1,7 +1,7 @@
 # Antigravity harness の運用
 
-- Date: 2026-12-08
-- 出典: 同梱スキル `agy-customizations`（`SKILL.md` / `docs/rules.md` / `docs/hooks.md` / `docs/skills.md`） / 同梱スキル `antigravity-guide`（`SKILL.md` / `references/app.md` / `references/cli.md` / `references/ide.md`） / 同梱スキル `plugin`（`SKILL.md`） / [Rules](https://antigravity.google/docs/rules.md) / [Hooks](https://antigravity.google/docs/hooks.md) / [Permissions](https://antigravity.google/docs/permissions.md) / [Terminal Sandbox](https://antigravity.google/docs/sandbox.md)（いずれも 2026-12-03・2026-12-06 確認、Permissions は 2026-12-08 再確認） / macOS の Antigravity 2.0 session での `chezmoi apply` 直後の実測（2026-12-03） / macOS・Windows の Antigravity 2.0 session での実行シェル実測と macOS の標準 sandbox での `.git` 書き込み実測（2026-12-05） / ユーザーによる Windows・macOS の UI ターミナルの実機確認の報告（2026-12-05） / Windows の Antigravity 2.0 session での適用後の設定読み込み・保護境界・識別子検査の実測（2026-12-05） / Windows の Antigravity 2.0 session での Settings 登録後の承認プロンプト動作の実測とユーザー報告（2026-12-06） / chezmoi v2.74.2 の一時ディレクトリでの `modify_private_config.json` 展開実測（2026-12-06）
+- Date: 2026-12-25
+- 出典: 同梱スキル `agy-customizations`（`SKILL.md` / `docs/rules.md` / `docs/hooks.md` / `docs/skills.md`） / 同梱スキル `antigravity-guide`（`SKILL.md` / `references/app.md` / `references/cli.md` / `references/ide.md`） / 同梱スキル `plugin`（`SKILL.md`） / [Rules](https://antigravity.google/docs/rules.md) / [Hooks](https://antigravity.google/docs/hooks.md) / [Permissions](https://antigravity.google/docs/permissions.md) / [Terminal Sandbox](https://antigravity.google/docs/sandbox.md) / [Settings](https://antigravity.google/docs/settings.md)（2026-12-03・2026-12-06・2026-12-08・2026-12-25 確認） / macOS の Antigravity 2.0 session での `chezmoi apply` 直後の実測（2026-12-03） / macOS・Windows の Antigravity 2.0 session での実行シェル実測と macOS の標準 sandbox での `.git` 書き込み実測（2026-12-05） / ユーザーによる Windows・macOS の UI ターミナルの実機確認の報告（2026-12-05） / Windows の Antigravity 2.0 session での適用後の設定読み込み・保護境界・識別子検査の実測（2026-12-05） / Windows の Antigravity 2.0 session での Settings 登録後の承認プロンプト動作の実測とユーザー報告（2026-12-06） / chezmoi v2.74.2（Windows、2026-12-06）および chezmoi v2.75.0（macOS、2026-12-25）の一時ディレクトリでの `modify_private_config.json` 展開実測
 
 `dot_gemini/config/` は chezmoi で `~/.gemini/config/`（Windows は `%USERPROFILE%\.gemini\config\`）へ配布する Antigravity 向け設定。契約と共通の 4 つのスキル（`coding`、`git-commit`、`lapidary`、`scribe`）は `dot_claude/` と同じ意図で書いている。違えているのは runtime の仕組みが異なる箇所だけ。さらに、内蔵のコードレビュー・セキュリティレビュー機能が無い runtime の差を埋めるため、`dot_gemini/config/skills/` には `code-review` と `security-review` の 2 スキルを追加している。`config.json` 全体はこの repo から配布せず、決めたキーだけを上書きする（[ADR 0051](../adr/0051-manage-selected-antigravity-config-keys.md)）。
 
@@ -21,14 +21,15 @@
 
 [`modify_private_config.json`](../../dot_gemini/config/modify_private_config.json) は chezmoi の modify テンプレート。apply の時に実機の `~/.gemini/config/config.json` を読み、テンプレートに並べた `userSettings` 配下のキーだけを上書きして書き戻す。管理するキーと値の正本はこのテンプレート。
 
-- 管理するのは、Permission Preset、Auto 実行ポリシー、Terminal Sandbox、Non-Workspace File Access、コンテキスト使用量表示の設定。端末間で揃えたい値で、端末固有のパスや識別子を含まない。
+- 管理するのは、Permission Preset、コンテキスト使用量表示、エージェント通知サウンドの設定。端末間で揃えたい値で、端末固有のパスや識別子を含まない。
+- 個人アカウント等の Antigravity App（Updated permission settings）では Permission Preset が Sandbox・コマンド実行・ファイルアクセスを一括制御する。そのため V2 移行前の個別権限キー（`autoExecutionPolicy`、`enableTerminalSandbox`、`nonWorkspaceFileAccessPolicy`）は管理対象に含めない。実機に残っているキーも dotfiles 側では削除せず、そのまま保持する。
 - `plugins`、`sidecars`、`userSettings.remoteControlHostname`、`userSettings.permissionGrantsV2Migrated`、`userSettings.sandboxEnabledAtV2Migration`、Permission Grants / Command Denylist などの他のキーは触らず保持する。
 - Antigravity 本体と Language Server が `config.json` をアトミックに書き換える。同梱の `plugin` スキルが示す通り、Language Server を経由しない書き換えは live reload されず、起動中の同時書き込みで状態が失われる恐れがある。`chezmoi apply` は Antigravity を終了した状態で行う。
 - 実機にファイルが無い時は、管理するキーだけのファイルを作る。
 - 管理するキーの値が既にすべて同じ時は、元のファイルをそのまま返して手元の書式を保つ。
 - トップレベルが JSON オブジェクトでない場合、または `userSettings` がオブジェクト以外の値だった場合は、既存の値を壊す前にエラーで apply を止める。
 
-2026-12-06 に Windows の標準 sandbox 内で chezmoi v2.74.2 を使い、一時ディレクトリへの展開で次を確かめた。空入力からの新規作成、値がすべて一致する時のバイト単位の一致、値が異なる入力で `plugins`・`sidecars`・マイグレーション履歴を残して管理キーだけが更新されること、`userSettings` が文字列の入力とトップレベルが配列の入力で非 0 終了すること。
+2026-12-06（Windows の標準 sandbox 内・chezmoi v2.74.2）および 2026-12-25（macOS の標準 sandbox 内・chezmoi v2.75.0）に、一時ディレクトリへの展開で次を確かめた。空入力からの新規作成、値がすべて一致する時のバイト単位の一致、値が異なる入力で `plugins`・`sidecars`・マイグレーション履歴・非管理キーを残して管理キーだけが更新されること、`userSettings` が文字列の入力とトップレベルが配列の入力で非 0 終了すること。
 
 ## 自前 PreToolUse hook を置かない理由
 
